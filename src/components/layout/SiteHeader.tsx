@@ -1,22 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 import { Container } from "@/components/layout/Container";
+import { TextLink } from "@/components/ui/TextLink";
+import type { NavItem } from "@/lib/design/navigation";
 
-const NAV = [
-  { href: "/work", label: "The Work" },
-  { href: "/our-story", label: "Our Story" },
-  { href: "/experience", label: "Experience" },
-  { href: "/journal", label: "Journal" },
-  { href: "/enquire", label: "Enquire" },
-] as const;
+type Props = {
+  brandName: string;
+  items: NavItem[];
+};
 
-export function SiteHeader({ brandName }: { brandName: string }) {
+export function SiteHeader({ brandName, items }: Props) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const reduce = useReducedMotion();
+  const menuId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -34,9 +38,35 @@ export function SiteHeader({ brandName }: { brandName: string }) {
 
   useEffect(() => {
     if (!open) return;
+
+    const panel = panelRef.current;
+    const focusable = panel?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    focusable?.[0]?.focus();
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggleRef.current?.focus();
+        return;
+      }
+
+      if (event.key !== "Tab" || !focusable?.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -44,7 +74,7 @@ export function SiteHeader({ brandName }: { brandName: string }) {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 h-[var(--header-height)] transition-[background,box-shadow] duration-300",
+        "fixed inset-x-0 top-0 z-50 h-[var(--header-height)] transition-[background,box-shadow,color] duration-300",
         scrolled || open
           ? "bg-ivory/95 backdrop-blur-md shadow-[0_1px_0_rgba(36,35,32,0.08)]"
           : "bg-transparent",
@@ -53,29 +83,29 @@ export function SiteHeader({ brandName }: { brandName: string }) {
       <Container className="flex h-full items-center justify-between gap-4">
         <Link
           href="/"
-          className="font-serif text-xl md:text-2xl tracking-[0.08em] uppercase"
+          className="type-brand text-lg sm:text-xl lg:text-2xl whitespace-nowrap focus-visible:outline-none"
           onClick={() => setOpen(false)}
         >
           {brandName}
         </Link>
 
-        <nav className="hidden md:flex items-center gap-8" aria-label="Primary">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="nav-label text-charcoal/80 hover:text-charcoal transition-colors"
-            >
+        <nav
+          className="hidden lg:flex items-center gap-7 xl:gap-8"
+          aria-label="Primary"
+        >
+          {items.map((item) => (
+            <TextLink key={item.href} href={item.href} variant="nav">
               {item.label}
-            </Link>
+            </TextLink>
           ))}
         </nav>
 
         <button
+          ref={toggleRef}
           type="button"
-          className="md:hidden inline-flex h-11 w-11 items-center justify-center border border-charcoal/20"
+          className="lg:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center border border-charcoal/20 transition-colors hover:border-charcoal/45"
           aria-expanded={open}
-          aria-controls="mobile-nav"
+          aria-controls={menuId}
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((v) => !v)}
         >
@@ -83,26 +113,39 @@ export function SiteHeader({ brandName }: { brandName: string }) {
         </button>
       </Container>
 
-      <div
-        id="mobile-nav"
-        className={cn(
-          "md:hidden absolute inset-x-0 top-[var(--header-height)] border-b border-charcoal/10 bg-ivory",
-          open ? "block" : "hidden",
-        )}
-      >
-        <nav className="flex flex-col px-[var(--spacing-gutter)] py-4" aria-label="Mobile">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="nav-label py-4 border-b border-charcoal/10 text-charcoal"
-              onClick={() => setOpen(false)}
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            ref={panelRef}
+            id={menuId}
+            key="mobile-nav"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            className="lg:hidden absolute inset-x-0 top-[var(--header-height)] border-b border-charcoal/10 bg-ivory"
+            initial={reduce ? false : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <nav
+              className="flex flex-col px-[var(--spacing-gutter)] py-2"
+              aria-label="Mobile"
             >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
+              {items.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="type-nav py-4 border-b border-charcoal/10 text-charcoal last:border-b-0"
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }

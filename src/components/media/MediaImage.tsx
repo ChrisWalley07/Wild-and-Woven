@@ -13,6 +13,8 @@ type Props = {
   className?: string;
   sizes?: string;
   caption?: string | null;
+  /** When false, never render figcaption (fill parents own captions). */
+  showCaption?: boolean;
 };
 
 export function MediaImage({
@@ -25,10 +27,12 @@ export function MediaImage({
   className,
   sizes,
   caption,
+  showCaption,
 }: Props) {
   const src = mediaSrc(asset, { width, height, crop: "fill" });
   const resolvedAlt = alt || asset?.alt || "[PLACEHOLDER] Image";
-  const figureCaption = caption ?? asset?.caption;
+  const shouldCaption = showCaption ?? !fill;
+  const figureCaption = shouldCaption ? (caption ?? asset?.caption) : null;
 
   if (!src) {
     return (
@@ -70,12 +74,12 @@ export function MediaImage({
     />
   );
 
-  if (!figureCaption) return image;
+  if (!figureCaption || fill) return image;
 
   return (
     <figure className="space-y-2">
-      <div className={cn(fill && "relative", fill && className)}>{image}</div>
-      <figcaption className="text-sm text-olive">{figureCaption}</figcaption>
+      {image}
+      <figcaption className="type-caption">{figureCaption}</figcaption>
     </figure>
   );
 }

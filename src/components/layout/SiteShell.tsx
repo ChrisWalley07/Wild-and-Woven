@@ -1,13 +1,16 @@
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { PRIMARY_NAV } from "@/lib/design/navigation";
 import type { SiteSettings } from "@/lib/types/cms";
 
 export function SiteShell({
   settings,
   children,
+  navItems = PRIMARY_NAV,
 }: {
   settings: SiteSettings;
   children: React.ReactNode;
+  navItems?: typeof PRIMARY_NAV;
 }) {
   return (
     <>
@@ -17,7 +20,7 @@ export function SiteShell({
       >
         Skip to content
       </a>
-      <SiteHeader brandName={settings.brandName} />
+      <SiteHeader brandName={settings.brandName} items={navItems} />
       <main
         id="main"
         tabIndex={-1}
@@ -25,7 +28,7 @@ export function SiteShell({
       >
         {children}
       </main>
-      <SiteFooter settings={settings} />
+      <SiteFooter settings={settings} items={navItems} />
     </>
   );
 }

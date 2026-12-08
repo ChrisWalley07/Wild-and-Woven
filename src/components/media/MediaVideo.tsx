@@ -10,6 +10,8 @@ type Props = {
   muted?: boolean;
   loop?: boolean;
   controls?: boolean;
+  /** Keep default 16:9 shell; set false for full-bleed heroes. */
+  framed?: boolean;
 };
 
 /** Cinematic video shell — Cloudinary delivery when configured; placeholder otherwise. */
@@ -21,6 +23,7 @@ export function MediaVideo({
   muted = true,
   loop = true,
   controls = false,
+  framed = true,
 }: Props) {
   const src =
     asset?.resourceType === "video"
@@ -34,14 +37,15 @@ export function MediaVideo({
     return (
       <div
         className={cn(
-          "relative aspect-video bg-charcoal text-ivory/80 flex items-center justify-center",
+          "relative bg-charcoal text-ivory/80 flex items-center justify-center",
+          framed && "aspect-video",
           className,
         )}
         role="img"
         aria-label="[PLACEHOLDER] Video"
       >
         <div className="text-center px-6">
-          <p className="nav-label mb-2 text-olive">Film</p>
+          <p className="type-label mb-2 text-olive">Film</p>
           <p className="font-serif text-2xl">[PLACEHOLDER] Video</p>
           <p className="mt-2 text-sm text-ivory/60">
             Upload via Cloudinary and attach in CMS
@@ -53,7 +57,11 @@ export function MediaVideo({
 
   return (
     <video
-      className={cn("aspect-video w-full object-cover bg-charcoal", className)}
+      className={cn(
+        "w-full object-cover bg-charcoal",
+        framed && "aspect-video",
+        className,
+      )}
       src={src}
       poster={poster ?? undefined}
       autoPlay={autoPlay}

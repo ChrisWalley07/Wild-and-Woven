@@ -54,7 +54,7 @@ Postgres in Supabase. All editorial tables share:
 
 ### Auth & RLS (planned)
 
-- Supabase Auth (email/password or magic link) for owners only.
+- Supabase Auth for owners only — **email + password** (owner decision recorded; not magic link).
 - `profiles` / `admin_users` table: `user_id` → role `owner`.
 - RLS: anonymous/`authenticated` **select** published only on public tables; **insert/update/delete** restricted to `owner`.
 - Service role used only on trusted server routes (signed Cloudinary uploads, never exposed to the browser).
@@ -66,6 +66,7 @@ Postgres in Supabase. All editorial tables share:
 3. No session → redirect to `/admin/login`.
 4. Session without owner role → 403.
 5. Admin UI (Stage 2+) is a private App Router segment with server actions / route handlers that write through the typed data layer.
+6. `/admin/login` uses **email + password** via Supabase Auth (`signInWithPassword`). Create the owner user in the Supabase Auth dashboard (or invite), then insert their `user_id` into `admin_users`.
 
 Stage 1 ships a stub `/admin` page and a proxy that allows access when Supabase env is unset (local foundation), and enforces session checks when configured.
 
@@ -168,7 +169,7 @@ Dev: `typescript`, `tailwindcss`, `eslint`, `@types/*`.
 3. **Vercel** project linked to this repo; set env vars above.
 4. **Hailo Studio** — official film embed codes (and enquire embed/instructions if used).
 5. **PREVIEW_SECRET** — random string for draft preview URLs.
-6. Decisions: admin login method (password vs magic link); whether journal uses Markdown or rich text in admin.
+6. Decisions: **admin login = email/password** (recorded). Still open: whether journal uses Markdown or rich text in admin.
 7. **Domain (recorded):** point DNS for `wildandwovenstudios.co.za` at Vercel and set Auth redirect URLs as above.
 
 Secrets are declared via platform secret binding / Vercel env — **never paste values into chat**.

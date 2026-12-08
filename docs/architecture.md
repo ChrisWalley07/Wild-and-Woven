@@ -14,7 +14,7 @@ Foundation for a production CMS-backed site. Public pages are **not** fully buil
 | `/journal` | Journal index | 2 |
 | `/journal/[slug]` | Journal article | 2 |
 | `/enquire` | Enquiry (Hailo / studio form per owner instructions) | 2 |
-| `/design-system` | Token + primitive preview (internal) | **1 (done)** |
+| `/design-system` | Full design-system showcase (internal, noindex) | **1–DS (done)** |
 | `/admin` | Secure CMS shell | 2 (auth stub in Stage 1) |
 | `/admin/login` | Supabase Auth sign-in | 2 |
 | `/admin/...` | CRUD for all content types | 2–3 |
@@ -147,13 +147,21 @@ PREVIEW_SECRET=
 
 Server / Cursor binding also accepts `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (and legacy `SUPABASE_ANON_KEY`) because some hosts reserve `NEXT_PUBLIC_*` binding.
 
-## Design tokens (Stage 1)
+## Design system
 
-Brand palette as specified: ivory `#F5F1E9`, stone `#DCD5C9`, charcoal `#242320`, olive `#777B65`, white `#FFFFFF`.
+Brand palette as CSS variables + Tailwind theme tokens: ivory `#F5F1E9`, stone `#DCD5C9`, charcoal `#242320`, olive `#777B65`, white `#FFFFFF`.
 
 Small uppercase labels use `--color-olive-ink` (`#4F5343`) for WCAG-friendlier contrast on ivory while keeping the brand olive swatch for larger accents and cinematic moments.
 
-Typography: Cormorant Garamond (display) + Manrope (body) via `next/font`.
+Typography: Cormorant Garamond (display) + Manrope (body) via `next/font`, with fluid roles in `globals.css` / `components/typography/Type.tsx` (hero, page title, section, body, labels, nav, captions, meta).
+
+Layout primitives: `Container`, `Section`, `EditorialGrid`, `Breakout`, spacing scale `--space-1`…`--space-11`, max widths narrow/prose/content/wide.
+
+Reusable sections (props-only content): `PageIntro`, `EditorialHeading`, `FullBleedImage`, `SplitSection`, `ImageGallery`, `ImageCaption`, `VideoHero`, `CinematicSection`, `TestimonialBlock`, `CallToAction`, plus chrome `SiteHeader` / mobile nav / `SiteFooter`, `TextLink`, `Button`.
+
+Motion: `FadeIn`, `RevealImage`, `PageFade` — restrained Framer Motion; respects `prefers-reduced-motion`.
+
+Inspect at `/design-system` (robots noindex). Public marketing pages remain Stage 2+.
 
 ## Dependencies (npm)
 

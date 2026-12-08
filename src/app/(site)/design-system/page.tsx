@@ -1,136 +1,407 @@
 import type { Metadata } from "next";
-import { Button } from "@/components/ui/Button";
+import { Breakout } from "@/components/layout/Breakout";
 import { Container } from "@/components/layout/Container";
+import {
+  EditorialGrid,
+  EditorialGridCell,
+} from "@/components/layout/EditorialGrid";
 import { Section } from "@/components/layout/Section";
 import { MediaImage } from "@/components/media/MediaImage";
 import { MediaVideo } from "@/components/media/MediaVideo";
-import { HailoEmbed } from "@/components/media/HailoEmbed";
 import { FadeIn } from "@/components/motion/FadeIn";
-import { PLACEHOLDER_MEDIA } from "@/lib/data/seed-placeholder";
+import { PageFade } from "@/components/motion/PageFade";
+import { RevealImage } from "@/components/motion/RevealImage";
+import { CallToAction } from "@/components/ui/CallToAction";
+import { Button } from "@/components/ui/Button";
+import { TextLink } from "@/components/ui/TextLink";
+import { CinematicSection } from "@/components/sections/CinematicSection";
+import { EditorialHeading } from "@/components/sections/EditorialHeading";
+import { FullBleedImage } from "@/components/sections/FullBleedImage";
+import { ImageCaption } from "@/components/sections/ImageCaption";
+import { ImageGallery } from "@/components/sections/ImageGallery";
+import { PageIntro } from "@/components/sections/PageIntro";
+import { SplitSection } from "@/components/sections/SplitSection";
+import { TestimonialBlock } from "@/components/sections/TestimonialBlock";
+import { VideoHero } from "@/components/sections/VideoHero";
+import {
+  BodyText,
+  Caption,
+  HeroHeading,
+  Label,
+  Meta,
+  PageTitle,
+  SectionHeading,
+  Subheading,
+} from "@/components/typography/Type";
+import {
+  SHOWCASE_GALLERY,
+  SHOWCASE_MEDIA,
+  SHOWCASE_NAV,
+  SHOWCASE_TESTIMONIAL,
+} from "@/lib/design/showcase-fixtures";
 
 export const metadata: Metadata = {
   title: "Design system",
-  description: "Wild & Woven Stage 1 design tokens and primitives",
+  description:
+    "Internal Wild & Woven design system — tokens, type, layout, and components",
   robots: { index: false, follow: false },
 };
 
 const SWATCHES = [
-  { name: "Ivory", value: "#F5F1E9", className: "bg-ivory border border-charcoal/15" },
-  { name: "Stone", value: "#DCD5C9", className: "bg-stone" },
-  { name: "Charcoal", value: "#242320", className: "bg-charcoal text-ivory" },
-  { name: "Olive", value: "#777B65", className: "bg-olive text-ivory" },
-  { name: "White", value: "#FFFFFF", className: "bg-white border border-charcoal/15" },
+  {
+    name: "Ivory",
+    token: "--color-ivory",
+    value: "#F5F1E9",
+    className: "bg-ivory border border-charcoal/15",
+  },
+  {
+    name: "Stone",
+    token: "--color-stone",
+    value: "#DCD5C9",
+    className: "bg-stone",
+  },
+  {
+    name: "Charcoal",
+    token: "--color-charcoal",
+    value: "#242320",
+    className: "bg-charcoal text-ivory",
+  },
+  {
+    name: "Muted olive",
+    token: "--color-olive",
+    value: "#777B65",
+    className: "bg-olive text-ivory",
+  },
+  {
+    name: "White",
+    token: "--color-white",
+    value: "#FFFFFF",
+    className: "bg-white border border-charcoal/15",
+  },
+] as const;
+
+const SPACING = [
+  ["1", "0.25rem"],
+  ["2", "0.5rem"],
+  ["3", "0.75rem"],
+  ["4", "1rem"],
+  ["5", "1.5rem"],
+  ["6", "2rem"],
+  ["7", "3rem"],
+  ["8", "4.5rem"],
+  ["9", "6rem"],
+  ["10", "8rem"],
 ] as const;
 
 export default function DesignSystemPage() {
   return (
-    <>
-      <section className="bg-ivory text-charcoal pt-[var(--spacing-section)] pb-10">
-        <Container>
-          <p className="nav-label mb-3">Stage 1</p>
-          <h1 className="font-serif text-[clamp(2rem,7vw,3.5rem)] text-balance mb-4">
-            Design system
-          </h1>
-          <p className="text-lg text-charcoal/75 max-w-2xl">
-            Tokens, type, and reusable primitives for WILD &amp; WOVEN. Editorial
-            luxury with a contemporary African palette — no pink, rose gold, or
-            generic wedding chrome. Preview route for foundation review.
-          </p>
-        </Container>
-      </section>
+    <PageFade>
+      <PageIntro
+        eyebrow="Internal"
+        title="Design system"
+        subheading="Editorial luxury · contemporary African palette · cinematic film moments"
+        lede="Tokens, typography, spacing, grids, and every reusable component. Photography leads; no card chrome. This route is noindex."
+        meta="Inspect at ~375 · 768 · 1280+"
+      />
 
-      <Section tone="white" eyebrow="Colour" heading="Palette">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <nav
+        aria-label="Design system sections"
+        className="border-y border-charcoal/10 bg-white/70"
+      >
+        <Container className="flex flex-wrap gap-x-6 gap-y-3 py-4">
+          {SHOWCASE_NAV.map((item) => (
+            <TextLink key={item.href} href={item.href} variant="nav">
+              {item.label}
+            </TextLink>
+          ))}
+        </Container>
+      </nav>
+
+      {/* Colour */}
+      <Section id="colour" tone="white" eyebrow="Colour" heading="Palette">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-5 md:gap-6">
           {SWATCHES.map((swatch) => (
             <div key={swatch.name} className="space-y-3">
               <div className={`aspect-[4/5] ${swatch.className}`} />
               <div>
                 <p className="font-serif text-xl">{swatch.name}</p>
-                <p className="text-sm text-olive">{swatch.value}</p>
+                <Meta className="mt-1">{swatch.value}</Meta>
+                <Caption className="mt-1">{swatch.token}</Caption>
               </div>
             </div>
           ))}
         </div>
+        <p className="type-caption mt-8 max-w-2xl">
+          Small labels use{" "}
+          <code className="text-charcoal">--color-olive-ink (#4F5343)</code> for
+          WCAG-friendlier contrast on ivory while preserving brand olive for
+          larger accents and cinematic moments.
+        </p>
       </Section>
 
-      <Section tone="stone" eyebrow="Typography" heading="Cormorant & Manrope">
-        <div className="grid gap-10 md:grid-cols-2">
-          <div>
-            <p className="nav-label text-olive mb-3">Display</p>
-            <p className="font-serif text-5xl md:text-6xl leading-[1.05] mb-4">
-              WILD &amp; WOVEN
-            </p>
-            <p className="font-serif text-3xl italic text-charcoal/80">
-              Two perspectives. One extraordinary story.
-            </p>
+      {/* Typography */}
+      <Section
+        id="type"
+        tone="ivory"
+        eyebrow="Typography"
+        heading="Cormorant & Manrope"
+        lede="Fluid roles that scale from mobile to desktop. Serif for expression; sans for clarity."
+      >
+        <div className="space-y-12">
+          <div className="space-y-3 border-b border-charcoal/10 pb-10">
+            <Label>Hero heading</Label>
+            <HeroHeading as="p">WILD &amp; WOVEN</HeroHeading>
           </div>
-          <div>
-            <p className="nav-label text-olive mb-3">Body</p>
-            <p className="text-lg mb-4">
-              Manrope carries body copy with a clean international feel. Keep
-              line length comfortable; favour whitespace over decoration.
-            </p>
-            <p className="nav-label">Nav labels · letter-spaced</p>
+          <div className="space-y-3 border-b border-charcoal/10 pb-10">
+            <Label>Page title</Label>
+            <PageTitle as="p">The Work</PageTitle>
           </div>
-        </div>
-      </Section>
-
-      <Section eyebrow="Components" heading="Buttons & sections">
-        <div className="flex flex-wrap gap-3 mb-12">
-          <Button>Primary</Button>
-          <Button variant="secondary">Secondary</Button>
-          <Button variant="ghost">Ghost</Button>
-          <span className="bg-charcoal p-3 inline-flex">
-            <Button variant="inverse">Inverse</Button>
-          </span>
-        </div>
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="bg-charcoal text-ivory p-8">
-            <p className="nav-label text-olive mb-3">Cinematic tone</p>
-            <p className="font-serif text-3xl mb-3">Dark charcoal moments</p>
-            <p className="text-ivory/70 text-sm">
-              Use for immersive film sections — not as the whole site.
-            </p>
+          <div className="space-y-3 border-b border-charcoal/10 pb-10">
+            <Label>Section heading</Label>
+            <SectionHeading as="p">Two perspectives</SectionHeading>
+            <Subheading>One extraordinary story.</Subheading>
           </div>
-          <div className="bg-ivory border border-charcoal/10 p-8">
-            <p className="nav-label text-olive mb-3">Editorial tone</p>
-            <p className="font-serif text-3xl mb-3">Ivory whitespace</p>
-            <p className="text-charcoal/70 text-sm">
-              Light pages for story, journal, and experience copy.
-            </p>
+          <div className="grid gap-10 md:grid-cols-2">
+            <div className="space-y-3">
+              <Label>Body · large</Label>
+              <BodyText size="lg">
+                Manrope carries body copy with a clean international feel. Keep
+                line length comfortable; favour whitespace over decoration.
+              </BodyText>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <Label className="mb-2">Small uppercase label</Label>
+                <p className="type-label">South Africa &amp; destinations</p>
+              </div>
+              <div>
+                <Label className="mb-2">Navigation</Label>
+                <p className="type-nav text-charcoal">The Work</p>
+              </div>
+              <div>
+                <Label className="mb-2">Caption &amp; meta</Label>
+                <Caption>Image caption under a frame</Caption>
+                <Meta className="mt-1">Stellenbosch · Autumn</Meta>
+              </div>
+            </div>
           </div>
-        </div>
-      </Section>
-
-      <Section tone="white" eyebrow="Media" heading="Image, video, Hailo">
-        <div className="grid gap-8 lg:grid-cols-2">
-          <FadeIn>
-            <p className="nav-label text-olive mb-3">MediaImage</p>
-            <MediaImage asset={PLACEHOLDER_MEDIA.hero} sizes="(max-width:1024px) 100vw, 50vw" />
-          </FadeIn>
-          <FadeIn delay={0.08}>
-            <p className="nav-label text-olive mb-3">MediaVideo</p>
-            <MediaVideo asset={null} />
-          </FadeIn>
-        </div>
-        <div className="mt-10">
-          <p className="nav-label text-olive mb-3">HailoEmbed</p>
-          <HailoEmbed embedCode={null} />
         </div>
       </Section>
 
-      <Section tone="charcoal" contained={false}>
-        <Container>
-          <FadeIn>
-            <p className="nav-label text-olive mb-4">Motion</p>
-            <h2 className="font-serif text-4xl md:text-5xl mb-4">Restrained Framer Motion</h2>
-            <p className="max-w-xl text-ivory/70">
-              FadeIn / FadeInItem only — no bounce, no glitter. Disabled when
-              the visitor prefers reduced motion.
-            </p>
-          </FadeIn>
-        </Container>
+      {/* Spacing & layout */}
+      <Section
+        id="layout"
+        tone="stone"
+        eyebrow="Spacing & layout"
+        heading="Whitespace and grids"
+        lede="Generous scale, refined content width, asymmetric editorial compositions. Selected images may break beyond the content column."
+      >
+        <div className="mb-14">
+          <Label className="mb-5">Spacing scale</Label>
+          <div className="space-y-3">
+            {SPACING.map(([step, rem]) => (
+              <div key={step} className="flex items-center gap-4">
+                <Meta className="w-16 shrink-0">space-{step}</Meta>
+                <div
+                  className="h-3 bg-charcoal/80"
+                  style={{ width: `var(--space-${step})` }}
+                />
+                <Caption>{rem}</Caption>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <EditorialHeading
+          eyebrow="Grid"
+          heading="Asymmetric editorial"
+          lede="Two columns with intentional imbalance — photography and copy share a magazine rhythm."
+        />
+        <EditorialGrid offset className="mb-16">
+          <EditorialGridCell>
+            <RevealImage>
+              <div className="relative aspect-[4/5] overflow-hidden">
+                <MediaImage
+                  asset={SHOWCASE_MEDIA.portrait}
+                  fill
+                  sizes="(max-width:768px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
+            </RevealImage>
+          </EditorialGridCell>
+          <EditorialGridCell className="flex flex-col justify-end">
+            <Label className="mb-3">Composition</Label>
+            <SectionHeading className="mb-4">
+              Offset, not boxed
+            </SectionHeading>
+            <BodyText size="lg" className="prose-measure">
+              Avoid equal card grids. Let one frame lead; give the secondary
+              column room to breathe.
+            </BodyText>
+          </EditorialGridCell>
+        </EditorialGrid>
+
+        <Label className="mb-5">Breakout image</Label>
+        <Breakout>
+          <div className="relative aspect-[21/9] overflow-hidden">
+            <MediaImage
+              asset={SHOWCASE_MEDIA.wide}
+              fill
+              sizes="100vw"
+              className="object-cover"
+            />
+          </div>
+        </Breakout>
+        <ImageCaption
+          caption="Full-bleed breakout past the content measure"
+          className="px-[var(--spacing-gutter)]"
+        />
       </Section>
-    </>
+
+      {/* Components */}
+      <div id="components">
+        <Section
+          tone="white"
+          eyebrow="Components"
+          heading="Links, buttons, introductions"
+        >
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4 mb-10">
+            <TextLink href="#components" variant="primary">
+              Primary link
+            </TextLink>
+            <TextLink href="#components" variant="secondary">
+              Secondary link
+            </TextLink>
+            <TextLink href="#components" variant="nav">
+              Nav link
+            </TextLink>
+            <TextLink href="#components" variant="subtle">
+              Subtle link
+            </TextLink>
+          </div>
+          <div className="flex flex-wrap gap-3 mb-4">
+            <Button>Primary</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="ghost">Ghost</Button>
+            <span className="bg-charcoal p-3 inline-flex">
+              <Button variant="inverse">Inverse</Button>
+            </span>
+          </div>
+          <Caption>
+            Header, mobile menu, and footer are live in the site chrome above and
+            below — resize to ~375px and open the menu (Esc closes; focus moves
+            into the panel).
+          </Caption>
+        </Section>
+
+        <PageIntro
+          eyebrow="Page intro"
+          title="Our Story"
+          titleAs="h2"
+          lede="A quieter opening for editorial pages — title, optional subheading, measured lede."
+          meta="Component · PageIntro"
+          tone="ivory"
+        />
+
+        <FullBleedImage
+          asset={SHOWCASE_MEDIA.hero}
+          caption="Full-width image section"
+          aspect="cinema"
+        />
+
+        <SplitSection
+          eyebrow="Split"
+          heading="Image and text in conversation"
+          body="Copy arrives through props. Photography stays unboxed. Offset alignment keeps the composition editorial."
+          asset={SHOWCASE_MEDIA.portrait}
+          imagePosition="start"
+          cta={{ href: "#components", label: "Secondary action" }}
+          tone="white"
+        />
+
+        <Section tone="ivory" spacing="compact">
+          <EditorialHeading
+            eyebrow="Gallery"
+            heading="Asymmetric frames"
+            lede="One leading image, supporting stills — captions optional."
+          />
+          <ImageGallery items={SHOWCASE_GALLERY} layout="asymmetric" />
+        </Section>
+
+        <VideoHero
+          eyebrow="Video hero"
+          title="Cinematic openings"
+          titleAs="h2"
+          lede="Full-bleed hero with optional film. Falls back to a still when video is unset — as here."
+          fallbackImage={SHOWCASE_MEDIA.filmStill}
+          primaryCta={{ href: "#motion", label: "Primary" }}
+          secondaryCta={{ href: "#layout", label: "Secondary" }}
+          minHeightClassName="min-h-[70vh]"
+        />
+
+        <CinematicSection
+          eyebrow="Film"
+          heading="Charcoal film section"
+          body="Darker immersive moment for Hailo films and studio reels — not the whole site."
+          poster={SHOWCASE_MEDIA.filmStill}
+          cta={{ href: "#components", label: "View films" }}
+        />
+
+        <Section tone="stone" spacing="compact">
+          <TestimonialBlock
+            testimonial={SHOWCASE_TESTIMONIAL}
+            tone="stone"
+            className="py-0"
+          />
+        </Section>
+
+        <Section tone="ivory" spacing="compact">
+          <CallToAction
+            eyebrow="Call to action"
+            heading="Begin the conversation"
+            body="Primary and secondary actions without marketing card chrome."
+            primary={{ href: "/enquire", label: "Enquire" }}
+            secondary={{ href: "/work", label: "The Work" }}
+          />
+        </Section>
+
+        <Section tone="white" eyebrow="Media primitives" heading="Image & video shells">
+          <div className="grid gap-8 lg:grid-cols-2">
+            <FadeIn>
+              <Label className="mb-3">MediaImage</Label>
+              <MediaImage
+                asset={SHOWCASE_MEDIA.detail}
+                sizes="(max-width:1024px) 100vw, 50vw"
+              />
+            </FadeIn>
+            <FadeIn delay={0.08}>
+              <Label className="mb-3">MediaVideo</Label>
+              <MediaVideo asset={null} />
+            </FadeIn>
+          </div>
+        </Section>
+      </div>
+
+      {/* Motion */}
+      <Section
+        id="motion"
+        tone="charcoal"
+        eyebrow="Motion"
+        heading="Restrained Framer Motion"
+        lede="Image reveals, scroll entrances, navigation transitions, gentle page fade. Respects prefers-reduced-motion — no parallax sprawl, no spin."
+      >
+        <div className="grid gap-6 md:grid-cols-3">
+          {["FadeIn", "RevealImage", "PageFade"].map((name) => (
+            <FadeIn key={name}>
+              <p className="type-nav text-olive mb-2">{name}</p>
+              <p className="text-ivory/70 text-sm">
+                Meaningful motion only — opacity and soft rise.
+              </p>
+            </FadeIn>
+          ))}
+        </div>
+      </Section>
+    </PageFade>
   );
 }

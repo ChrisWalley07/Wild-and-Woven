@@ -8,7 +8,8 @@ const variants: Record<Variant, string> = {
     "bg-charcoal text-ivory border border-charcoal hover:bg-olive hover:border-olive",
   secondary:
     "bg-transparent text-charcoal border border-charcoal/30 hover:border-charcoal",
-  ghost: "bg-transparent text-charcoal border border-transparent hover:border-charcoal/25",
+  ghost:
+    "bg-transparent text-charcoal border border-transparent hover:border-charcoal/25",
   inverse:
     "bg-ivory text-charcoal border border-ivory hover:bg-stone hover:border-stone",
 };
@@ -35,7 +36,7 @@ export function Button({
   ...props
 }: ButtonAsButton | ButtonAsLink) {
   const classes = cn(
-    "inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium tracking-wide transition-colors duration-300",
+    "inline-flex items-center justify-center gap-2 px-5 py-3 type-nav tracking-[0.14em] transition-colors duration-300",
     variants[variant],
     className,
   );

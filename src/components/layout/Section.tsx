@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils/cn";
 import { Container } from "@/components/layout/Container";
+import { BodyText, Label, SectionHeading } from "@/components/typography/Type";
 
 type Tone = "ivory" | "stone" | "charcoal" | "white";
 
@@ -19,6 +20,7 @@ export function Section({
   eyebrow,
   heading,
   lede,
+  spacing = "default",
 }: {
   children?: React.ReactNode;
   className?: string;
@@ -28,19 +30,32 @@ export function Section({
   eyebrow?: string;
   heading?: string;
   lede?: string;
+  spacing?: "default" | "compact" | "flush";
 }) {
+  const inverse = tone === "charcoal";
   const header = (eyebrow || heading || lede) && (
-    <header className="mb-10 max-w-2xl">
+    <header className="mb-10 max-w-[var(--max-width-prose)]">
       {eyebrow ? (
-        <p className="nav-label mb-3">{eyebrow}</p>
+        <Label tone={inverse ? "inverse" : "olive"} className="mb-3">
+          {eyebrow}
+        </Label>
       ) : null}
       {heading ? (
-        <h2 className="text-[clamp(1.75rem,6vw,3rem)] md:text-5xl text-balance break-words mb-4">
+        <SectionHeading
+          tone={inverse ? "inverse" : "default"}
+          className="mb-4 break-words"
+        >
           {heading}
-        </h2>
+        </SectionHeading>
       ) : null}
       {lede ? (
-        <p className="text-lg text-charcoal/75 md:max-w-xl">{lede}</p>
+        <BodyText
+          size="lg"
+          tone={inverse ? "inverse" : "muted"}
+          className={cn(inverse && "text-ivory/70")}
+        >
+          {lede}
+        </BodyText>
       ) : null}
     </header>
   );
@@ -53,7 +68,17 @@ export function Section({
   );
 
   return (
-    <section id={id} className={cn("py-[var(--spacing-section)]", tones[tone], className)}>
+    <section
+      id={id}
+      data-tone={tone}
+      className={cn(
+        spacing === "default" && "py-[var(--spacing-section)]",
+        spacing === "compact" && "py-[var(--spacing-section-sm)]",
+        spacing === "flush" && "py-0",
+        tones[tone],
+        className,
+      )}
+    >
       {contained ? <Container>{inner}</Container> : inner}
     </section>
   );

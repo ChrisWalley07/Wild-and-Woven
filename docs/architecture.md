@@ -112,7 +112,8 @@ Site URL helpers live in `src/lib/site.ts` (`NEXT_PUBLIC_SITE_URL`, metadataBase
 
 - **Project URL (public):** `https://mvotecfjysglgzfouygg.supabase.co`
 - Set as `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_URL` (see `.env.example`).
-- **Still outstanding for Stage 2:** anon key, service role key, Cloudinary values, Vercel project/DNS. Do **not** store or use any database password shared in chat — Auth/API keys and migrations via CLI/dashboard only.
+- **Publishable key (public by design):** prefer `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` / `SUPABASE_PUBLISHABLE_KEY`; code falls back to legacy `*_SUPABASE_ANON_KEY`. Do **not** commit key values — bind via secure secrets / Vercel env.
+- **Still outstanding for Stage 2:** secret/service-role key (`SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY`), Cloudinary values, Vercel project/DNS. Do **not** store or use any database password shared in chat — Auth/API keys and migrations via CLI/dashboard only.
 
 ### Supabase Auth redirect URLs
 
@@ -133,15 +134,17 @@ Add the Vercel preview URL pattern later if preview Auth is needed (e.g. `https:
 ```
 NEXT_PUBLIC_SITE_URL=https://wildandwovenstudios.co.za
 NEXT_PUBLIC_SUPABASE_URL=https://mvotecfjysglgzfouygg.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+SUPABASE_SECRET_KEY=
+# Legacy aliases still supported:
+# NEXT_PUBLIC_SUPABASE_ANON_KEY=  SUPABASE_SERVICE_ROLE_KEY=
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 PREVIEW_SECRET=
 ```
 
-Server code also accepts `SUPABASE_URL` / `SUPABASE_ANON_KEY` aliases (for hosts that reserve `NEXT_PUBLIC_*` binding).
+Server / Cursor binding also accepts `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (and legacy `SUPABASE_ANON_KEY`) because some hosts reserve `NEXT_PUBLIC_*` binding.
 
 ## Design tokens (Stage 1)
 
@@ -160,7 +163,7 @@ Dev: `typescript`, `tailwindcss`, `eslint`, `@types/*`.
 
 ## External accounts / keys needed before Stage 2
 
-1. **Supabase** — project URL recorded; still need anon key + service role key; create owner Auth user. Never use a DB password from chat.
+1. **Supabase** — project URL recorded; publishable key via secure env (not git); still need secret/service-role key; create owner Auth user. Never use a DB password from chat.
 2. **Cloudinary** cloud (cloud name, API key, API secret); confirm upload folder.
 3. **Vercel** project linked to this repo; set env vars above.
 4. **Hailo Studio** — official film embed codes (and enquire embed/instructions if used).

@@ -1,0 +1,136 @@
+# Wild & Woven — Stage 1 architecture
+
+Foundation for a production CMS-backed site. Public pages are **not** fully built yet; this stage locks routes, data model, design system, and integrations.
+
+## Route map
+
+| Route | Purpose | Stage |
+| --- | --- | --- |
+| `/` | Home (hero, featured work, brand line) | 2+ |
+| `/work` | Portfolio / collections index | 2 |
+| `/work/[slug]` | Individual wedding story (gallery + Hailo film) | 2 |
+| `/our-story` | Studio story + founder profiles | 2 |
+| `/experience` | Process, collections, pricing | 2 |
+| `/journal` | Journal index | 2 |
+| `/journal/[slug]` | Journal article | 2 |
+| `/enquire` | Enquiry (Hailo / studio form per owner instructions) | 2 |
+| `/design-system` | Token + primitive preview (internal) | **1 (done)** |
+| `/admin` | Secure CMS shell | 2 (auth stub in Stage 1) |
+| `/admin/login` | Supabase Auth sign-in | 2 |
+| `/admin/...` | CRUD for all content types | 2–3 |
+| `/api/preview` | Enable Next.js draft mode with shared secret | 2 |
+| `/api/preview/disable` | Exit draft mode | 2 |
+| `/api/cloudinary/sign` | Signed upload params for admin only | 2 |
+
+Public content always loads through `src/lib/data/*` — never hardcoded in page components.
+
+## Supabase schema (CMS)
+
+Postgres in Supabase. All editorial tables share:
+
+- `status` ∈ `draft` | `published`
+- `published_at` (nullable until first publish)
+- `created_at` / `updated_at`
+- Optional `seo_title`, `seo_description`
+
+### Tables
+
+1. **`site_settings`** (singleton row) — brand name, brand line, contact email/phone, social URLs, default SEO, enquire intro.
+2. **`pages`** — keyed by `slug` (`home`, `our-story`, `experience`, `enquire`, …). JSON `sections` for flexible blocks (headings, body, CTAs) editable in admin.
+3. **`media_assets`** — Cloudinary `public_id`, `resource_type` (`image`|`video`), `format`, width/height, `alt`, `caption`, folder/tags.
+4. **`founders`** — name, role, bio, portrait `media_asset_id`, sort order, status.
+5. **`collections`** — portfolio groupings (title, slug, description, cover asset, sort, status).
+6. **`wedding_stories`** — title, slug, couple names, location, date, excerpt, body, cover asset, collection id, **`hailo_embed_code`** (owner-supplied raw embed markup only), status, SEO.
+7. **`story_gallery_items`** — story id, media asset id, caption, alt override, sort order.
+8. **`packages`** — name, slug, price label, blurb, inclusions (text[]), featured flag, sort, status.
+9. **`testimonials`** — quote, attribution, wedding date/location, related story (optional), sort, status.
+10. **`journal_posts`** — title, slug, excerpt, body (markdown/HTML), cover asset, author, status, SEO, published_at.
+
+### Draft / published / preview
+
+- Public queries: `status = 'published'` (and `published_at <= now()` when set).
+- Admin queries: all rows; editors toggle draft → published.
+- **Preview:** Next.js `draftMode()`. `/api/preview?secret=…&slug=…` sets the draft cookie after validating `PREVIEW_SECRET`. Data layer accepts `{ preview: boolean }` and, when draft mode is on, returns the latest row regardless of status. Preview links stay private to the owner.
+
+### Auth & RLS (planned)
+
+- Supabase Auth (email/password or magic link) for owners only.
+- `profiles` / `admin_users` table: `user_id` → role `owner`.
+- RLS: anonymous/`authenticated` **select** published only on public tables; **insert/update/delete** restricted to `owner`.
+- Service role used only on trusted server routes (signed Cloudinary uploads, never exposed to the browser).
+
+## `/admin` auth approach
+
+1. `src/proxy.ts` matches `/admin/:path*` (except `/admin/login`).
+2. Uses `@supabase/ssr` to read the session cookie.
+3. No session → redirect to `/admin/login`.
+4. Session without owner role → 403.
+5. Admin UI (Stage 2+) is a private App Router segment with server actions / route handlers that write through the typed data layer.
+
+Stage 1 ships a stub `/admin` page and a proxy that allows access when Supabase env is unset (local foundation), and enforces session checks when configured.
+
+## Cloudinary asset flow
+
+1. Admin requests signature from `/api/cloudinary/sign` (auth required).
+2. Browser uploads direct to Cloudinary (unsigned preset **or** signed params — prefer signed).
+3. On success, admin saves `media_assets` row (`public_id`, type, dims, alt).
+4. Public components `MediaImage` / `MediaVideo` build URLs via `src/lib/cloudinary/url.ts` (transforms: quality, width, format). No raw Cloudinary credentials in client bundles beyond cloud name (and only when needed for delivery URLs).
+
+Env (server): `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`. Optional `CLOUDINARY_UPLOAD_FOLDER=wild-and-woven`.
+
+## Hailo embeds
+
+- Store **only** the official embed code the account owner pastes from Hailo Studio into `wedding_stories.hailo_embed_code` (and enquire integration snippets in settings when supplied).
+- `HailoEmbed` parses/validates the markup: allowlisted iframe `src` hosts only (Hailo domains provided by the owner). Rejects scripts and unknown origins.
+- **Do not** invent Hailo REST APIs or undocumented endpoints. Enquiry widgets follow the same rule when the owner supplies integration instructions.
+
+## Deployment plan
+
+| Target | Role |
+| --- | --- |
+| **Vercel** (user’s target) | Production host for Next.js; env vars; preview deployments per PR. |
+| **Supabase** | Postgres + Auth + RLS. |
+| **Cloudinary** | Media CDN. |
+| **Hailo Studio** | Film delivery / enquiry embeds (owner-configured). |
+
+This Cursor / Grok Build environment can run local `next dev` / `next build` for foundation work. **Production deploy is Vercel**, not Cursor `publish-app`, unless the owner later asks for a Cursor-hosted preview. Domain, DNS, and Vercel project linking are owner decisions.
+
+### Suggested Vercel env
+
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+PREVIEW_SECRET=
+```
+
+Server code also accepts `SUPABASE_URL` / `SUPABASE_ANON_KEY` aliases (for hosts that reserve `NEXT_PUBLIC_*` binding).
+
+## Design tokens (Stage 1)
+
+Brand palette as specified: ivory `#F5F1E9`, stone `#DCD5C9`, charcoal `#242320`, olive `#777B65`, white `#FFFFFF`.
+
+Small uppercase labels use `--color-olive-ink` (`#4F5343`) for WCAG-friendlier contrast on ivory while keeping the brand olive swatch for larger accents and cinematic moments.
+
+Typography: Cormorant Garamond (display) + Manrope (body) via `next/font`.
+
+## Dependencies (npm)
+
+
+Runtime: `next`, `react`, `react-dom`, `framer-motion`, `lucide-react`, `@supabase/supabase-js`, `@supabase/ssr`, `cloudinary`, `clsx`.
+
+Dev: `typescript`, `tailwindcss`, `eslint`, `@types/*`.
+
+## External accounts / keys needed before Stage 2
+
+1. **Supabase** project (URL, anon key, service role key); create owner Auth user.
+2. **Cloudinary** cloud (cloud name, API key, API secret); confirm upload folder.
+3. **Vercel** project linked to this repo; set env vars above.
+4. **Hailo Studio** — official film embed codes (and enquire embed/instructions if used).
+5. **PREVIEW_SECRET** — random string for draft preview URLs.
+6. Decisions: admin login method (password vs magic link); custom domain; whether journal uses Markdown or rich text in admin.
+
+Secrets are declared via platform secret binding / Vercel env — **never paste values into chat**.

@@ -1,0 +1,165 @@
+import type {
+  Collection,
+  ContentStatus,
+  Founder,
+  JournalPost,
+  MediaAsset,
+  MediaResourceType,
+  Package,
+  PageContent,
+  PageSection,
+  SiteSettings,
+  Testimonial,
+  WeddingStory,
+} from "@/lib/types/cms";
+
+type MediaRow = {
+  id: string;
+  public_id: string;
+  resource_type: MediaResourceType;
+  format: string | null;
+  width: number | null;
+  height: number | null;
+  alt: string;
+  caption: string | null;
+  folder: string | null;
+};
+
+export function mapMedia(row: MediaRow | null | undefined): MediaAsset | null {
+  if (!row) return null;
+  return {
+    id: row.id,
+    publicId: row.public_id,
+    resourceType: row.resource_type,
+    format: row.format,
+    width: row.width,
+    height: row.height,
+    alt: row.alt,
+    caption: row.caption,
+    folder: row.folder,
+  };
+}
+
+export function mapSiteSettings(row: Record<string, unknown>): SiteSettings {
+  return {
+    brandName: String(row.brand_name ?? "WILD & WOVEN"),
+    brandLine: String(
+      row.brand_line ?? "Two perspectives. One extraordinary story.",
+    ),
+    contactEmail: (row.contact_email as string | null) ?? null,
+    contactPhone: (row.contact_phone as string | null) ?? null,
+    instagramUrl: (row.instagram_url as string | null) ?? null,
+    basedIn: (row.based_in as string | null) ?? null,
+    defaultSeoTitle: (row.default_seo_title as string | null) ?? null,
+    defaultSeoDescription:
+      (row.default_seo_description as string | null) ?? null,
+    enquireIntro: (row.enquire_intro as string | null) ?? null,
+    hailoEnquireEmbedCode:
+      (row.hailo_enquire_embed_code as string | null) ?? null,
+  };
+}
+
+export function mapPage(row: Record<string, unknown>): PageContent {
+  const hero = row.hero_media as MediaRow | null | undefined;
+  return {
+    id: String(row.id),
+    slug: String(row.slug),
+    title: String(row.title),
+    sections: (row.sections as PageSection[]) ?? [],
+    heroMedia: mapMedia(hero),
+    status: row.status as ContentStatus,
+    publishedAt: (row.published_at as string | null) ?? null,
+    seoTitle: (row.seo_title as string | null) ?? null,
+    seoDescription: (row.seo_description as string | null) ?? null,
+  };
+}
+
+export function mapFounder(row: Record<string, unknown>): Founder {
+  return {
+    id: String(row.id),
+    name: String(row.name),
+    role: String(row.role),
+    bio: String(row.bio ?? ""),
+    portrait: mapMedia(row.portrait_media as MediaRow | null | undefined),
+    sortOrder: Number(row.sort_order ?? 0),
+    status: row.status as ContentStatus,
+  };
+}
+
+export function mapCollection(row: Record<string, unknown>): Collection {
+  return {
+    id: String(row.id),
+    slug: String(row.slug),
+    title: String(row.title),
+    description: String(row.description ?? ""),
+    cover: mapMedia(row.cover_media as MediaRow | null | undefined),
+    sortOrder: Number(row.sort_order ?? 0),
+    status: row.status as ContentStatus,
+    seoTitle: (row.seo_title as string | null) ?? null,
+    seoDescription: (row.seo_description as string | null) ?? null,
+  };
+}
+
+export function mapStory(row: Record<string, unknown>): WeddingStory {
+  return {
+    id: String(row.id),
+    slug: String(row.slug),
+    title: String(row.title),
+    coupleNames: String(row.couple_names),
+    location: (row.location as string | null) ?? null,
+    weddingDate: (row.wedding_date as string | null) ?? null,
+    excerpt: String(row.excerpt ?? ""),
+    body: String(row.body ?? ""),
+    cover: mapMedia(row.cover_media as MediaRow | null | undefined),
+    collectionId: (row.collection_id as string | null) ?? null,
+    hailoEmbedCode: (row.hailo_embed_code as string | null) ?? null,
+    sortOrder: Number(row.sort_order ?? 0),
+    status: row.status as ContentStatus,
+    publishedAt: (row.published_at as string | null) ?? null,
+    seoTitle: (row.seo_title as string | null) ?? null,
+    seoDescription: (row.seo_description as string | null) ?? null,
+  };
+}
+
+export function mapPackage(row: Record<string, unknown>): Package {
+  return {
+    id: String(row.id),
+    slug: String(row.slug),
+    name: String(row.name),
+    priceLabel: String(row.price_label ?? ""),
+    blurb: String(row.blurb ?? ""),
+    inclusions: (row.inclusions as string[]) ?? [],
+    featured: Boolean(row.featured),
+    sortOrder: Number(row.sort_order ?? 0),
+    status: row.status as ContentStatus,
+  };
+}
+
+export function mapTestimonial(row: Record<string, unknown>): Testimonial {
+  return {
+    id: String(row.id),
+    quote: String(row.quote),
+    attribution: String(row.attribution),
+    location: (row.location as string | null) ?? null,
+    weddingDate: (row.wedding_date as string | null) ?? null,
+    relatedStoryId: (row.related_story_id as string | null) ?? null,
+    sortOrder: Number(row.sort_order ?? 0),
+    status: row.status as ContentStatus,
+  };
+}
+
+export function mapJournalPost(row: Record<string, unknown>): JournalPost {
+  return {
+    id: String(row.id),
+    slug: String(row.slug),
+    title: String(row.title),
+    excerpt: String(row.excerpt ?? ""),
+    body: String(row.body ?? ""),
+    cover: mapMedia(row.cover_media as MediaRow | null | undefined),
+    authorName: (row.author_name as string | null) ?? null,
+    status: row.status as ContentStatus,
+    publishedAt: (row.published_at as string | null) ?? null,
+    seoTitle: (row.seo_title as string | null) ?? null,
+    seoDescription: (row.seo_description as string | null) ?? null,
+  };
+}

@@ -108,9 +108,15 @@ Site URL helpers live in `src/lib/site.ts` (`NEXT_PUBLIC_SITE_URL`, metadataBase
 5. Wait for TLS to issue; confirm `https://wildandwovenstudios.co.za` loads.
 6. Set Production env `NEXT_PUBLIC_SITE_URL=https://wildandwovenstudios.co.za` and redeploy so canonicals / sitemap / OG match.
 
+### Supabase project (recorded)
+
+- **Project URL (public):** `https://mvotecfjysglgzfouygg.supabase.co`
+- Set as `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_URL` (see `.env.example`).
+- **Still outstanding for Stage 2:** anon key, service role key, Cloudinary values, Vercel project/DNS. Do **not** store or use any database password shared in chat — Auth/API keys and migrations via CLI/dashboard only.
+
 ### Supabase Auth redirect URLs
 
-In Supabase → **Authentication → URL configuration**:
+In the project at `https://mvotecfjysglgzfouygg.supabase.co` → **Authentication → URL configuration**:
 
 - **Site URL:** `https://wildandwovenstudios.co.za`
 - **Redirect URLs** (allowlist), matching `getAuthRedirectUrls()` in `src/lib/site.ts`:
@@ -126,7 +132,7 @@ Add the Vercel preview URL pattern later if preview Auth is needed (e.g. `https:
 
 ```
 NEXT_PUBLIC_SITE_URL=https://wildandwovenstudios.co.za
-NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_URL=https://mvotecfjysglgzfouygg.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 CLOUDINARY_CLOUD_NAME=
@@ -154,7 +160,7 @@ Dev: `typescript`, `tailwindcss`, `eslint`, `@types/*`.
 
 ## External accounts / keys needed before Stage 2
 
-1. **Supabase** project (URL, anon key, service role key); create owner Auth user.
+1. **Supabase** — project URL recorded; still need anon key + service role key; create owner Auth user. Never use a DB password from chat.
 2. **Cloudinary** cloud (cloud name, API key, API secret); confirm upload folder.
 3. **Vercel** project linked to this repo; set env vars above.
 4. **Hailo Studio** — official film embed codes (and enquire embed/instructions if used).

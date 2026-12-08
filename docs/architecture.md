@@ -93,11 +93,39 @@ Env (server): `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SEC
 | **Cloudinary** | Media CDN. |
 | **Hailo Studio** | Film delivery / enquiry embeds (owner-configured). |
 
-This Cursor / Grok Build environment can run local `next dev` / `next build` for foundation work. **Production deploy is Vercel**, not Cursor `publish-app`, unless the owner later asks for a Cursor-hosted preview. Domain, DNS, and Vercel project linking are owner decisions.
+**Production domain:** `wildandwovenstudios.co.za` (canonical site URL `https://wildandwovenstudios.co.za`).
+
+This Cursor / Grok Build environment can run local `next dev` / `next build` for foundation work. **Production deploy is Vercel**, not Cursor `publish-app`, unless the owner later asks for a Cursor-hosted preview.
+
+Site URL helpers live in `src/lib/site.ts` (`NEXT_PUBLIC_SITE_URL`, metadataBase, canonicals, sitemap, Open Graph). Default production URL is `https://wildandwovenstudios.co.za`.
+
+### Vercel domain setup
+
+1. Create/link the Vercel project to this repo; deploy `main`.
+2. Project → **Settings → Domains** → add `wildandwovenstudios.co.za` (and optionally `www.wildandwovenstudios.co.za`).
+3. Prefer **apex as primary**; redirect `www` → apex (or the reverse — keep one canonical).
+4. At the DNS host for `.co.za`, add the records Vercel shows (typically `A`/`ALIAS` for apex and `CNAME` for `www`).
+5. Wait for TLS to issue; confirm `https://wildandwovenstudios.co.za` loads.
+6. Set Production env `NEXT_PUBLIC_SITE_URL=https://wildandwovenstudios.co.za` and redeploy so canonicals / sitemap / OG match.
+
+### Supabase Auth redirect URLs
+
+In Supabase → **Authentication → URL configuration**:
+
+- **Site URL:** `https://wildandwovenstudios.co.za`
+- **Redirect URLs** (allowlist), matching `getAuthRedirectUrls()` in `src/lib/site.ts`:
+  - `https://wildandwovenstudios.co.za/admin`
+  - `https://wildandwovenstudios.co.za/admin/login`
+  - `https://wildandwovenstudios.co.za/admin/**`
+  - `https://wildandwovenstudios.co.za/api/auth/callback`
+  - Local: `http://127.0.0.1:3000/admin/**`, `http://localhost:3000/admin/**`, and the matching `/api/auth/callback` URLs
+
+Add the Vercel preview URL pattern later if preview Auth is needed (e.g. `https://*-your-team.vercel.app/**`).
 
 ### Suggested Vercel env
 
 ```
+NEXT_PUBLIC_SITE_URL=https://wildandwovenstudios.co.za
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
@@ -131,6 +159,7 @@ Dev: `typescript`, `tailwindcss`, `eslint`, `@types/*`.
 3. **Vercel** project linked to this repo; set env vars above.
 4. **Hailo Studio** — official film embed codes (and enquire embed/instructions if used).
 5. **PREVIEW_SECRET** — random string for draft preview URLs.
-6. Decisions: admin login method (password vs magic link); custom domain; whether journal uses Markdown or rich text in admin.
+6. Decisions: admin login method (password vs magic link); whether journal uses Markdown or rich text in admin.
+7. **Domain (recorded):** point DNS for `wildandwovenstudios.co.za` at Vercel and set Auth redirect URLs as above.
 
 Secrets are declared via platform secret binding / Vercel env — **never paste values into chat**.

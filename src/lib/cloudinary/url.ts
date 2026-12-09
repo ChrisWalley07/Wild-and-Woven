@@ -40,11 +40,44 @@ export function mediaSrc(
   transforms: CloudinaryTransform = {},
 ): string | null {
   if (!asset) return null;
+  const id = asset.publicId.trim();
+  if (
+    id.startsWith("http://") ||
+    id.startsWith("https://") ||
+    id.startsWith("/")
+  ) {
+    return id;
+  }
   return buildCloudinaryUrl(
     asset.publicId,
     transforms,
     asset.resourceType === "video" ? "video" : "image",
   );
+}
+
+/** Prefer Cloudinary cover asset; fall back to cover_url field. */
+export function storyCoverAsset(story: {
+  id: string;
+  cover: MediaAsset | null;
+  coverUrl?: string | null;
+  coupleNames?: string;
+}): MediaAsset | null {
+  if (story.cover) return story.cover;
+  const url = story.coverUrl?.trim();
+  if (!url) return null;
+  return {
+    id: `cover-url-${story.id}`,
+    publicId: url,
+    resourceType: "image",
+    format: null,
+    width: null,
+    height: null,
+    alt: story.coupleNames
+      ? `[PLACEHOLDER] ${story.coupleNames}`
+      : "[PLACEHOLDER] Cover",
+    caption: null,
+    folder: null,
+  };
 }
 
 /** Tasteful brand-toned atmospheric placeholder when Cloudinary is unset. */

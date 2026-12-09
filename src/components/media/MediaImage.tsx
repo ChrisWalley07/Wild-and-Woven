@@ -59,7 +59,11 @@ export function MediaImage({
       priority={priority}
       sizes={sizes ?? "100vw"}
       className={cn("object-cover", className)}
-      unoptimized={src.startsWith("data:")}
+      unoptimized={
+        src.startsWith("data:") ||
+        src.startsWith("http://") ||
+        src.startsWith("https://")
+      }
     />
   ) : (
     <Image
@@ -70,7 +74,11 @@ export function MediaImage({
       priority={priority}
       sizes={sizes}
       className={cn("h-auto w-full object-cover", className)}
-      unoptimized={src.startsWith("data:")}
+      unoptimized={
+        src.startsWith("data:") ||
+        src.startsWith("http://") ||
+        src.startsWith("https://")
+      }
     />
   );
 

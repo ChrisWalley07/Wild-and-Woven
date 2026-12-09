@@ -141,23 +141,32 @@ export function mapCollection(row: Record<string, unknown>): Collection {
 }
 
 export function mapStory(row: Record<string, unknown>): WeddingStory {
+  const kinds = Array.isArray(row.media_kinds)
+    ? (row.media_kinds as WeddingStory["mediaKinds"])
+    : (["photography"] as WeddingStory["mediaKinds"]);
+
   return {
     id: String(row.id),
     slug: String(row.slug),
     title: String(row.title),
     coupleNames: String(row.couple_names),
     location: (row.location as string | null) ?? null,
+    locationType:
+      (row.location_type as WeddingStory["locationType"] | null) ?? null,
     weddingDate: (row.wedding_date as string | null) ?? null,
     excerpt: String(row.excerpt ?? ""),
     body: String(row.body ?? ""),
     cover: mapMedia(row.cover_media as MediaRow | null | undefined),
+    coverUrl: emptyToNull(row.cover_url as string | null | undefined),
     collectionId: (row.collection_id as string | null) ?? null,
     hailoEmbedCode: (row.hailo_embed_code as string | null) ?? null,
+    mediaKinds: kinds.length ? kinds : ["photography"],
     featured: Boolean(row.featured),
     featuredSortOrder: Number(row.featured_sort_order ?? 0),
     sortOrder: Number(row.sort_order ?? 0),
     status: row.status as ContentStatus,
     publishedAt: (row.published_at as string | null) ?? null,
+    deletedAt: (row.deleted_at as string | null) ?? null,
     seoTitle: (row.seo_title as string | null) ?? null,
     seoDescription: (row.seo_description as string | null) ?? null,
   };

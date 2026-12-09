@@ -7,19 +7,20 @@ Foundation for a production CMS-backed site. Public pages are **not** fully buil
 | Route | Purpose | Stage |
 | --- | --- | --- |
 | `/` | Home (complete editorial + cinematic homepage) | **Home (done)** |
-| `/work` | Portfolio / collections index | 2 |
-| `/work/[slug]` | Individual wedding story (gallery + Hailo film) | 2 |
+| `/work` | Portfolio / “The Work” (editorial grid + filters) | **Portfolio (done)** |
+| `/work/[slug]` | Individual wedding story (basic page; full editorial later) | **Portfolio (basic done)** |
 | `/our-story` | Studio story + founder profiles | 2 |
 | `/experience` | Process, collections, pricing | 2 |
 | `/journal` | Journal index | 2 |
 | `/journal/[slug]` | Journal article | 2 |
 | `/enquire` | Enquiry (Hailo / studio form per owner instructions) | 2 |
 | `/design-system` | Full design-system showcase (internal, noindex) | **1–DS (done)** |
-| `/admin` | Secure CMS shell | 2 (auth stub in Stage 1) |
-| `/admin/login` | Supabase Auth sign-in | 2 |
-| `/admin/...` | CRUD for all content types | 2–3 |
-| `/api/preview` | Enable Next.js draft mode with shared secret | 2 |
-| `/api/preview/disable` | Exit draft mode | 2 |
+| `/admin` | Secure CMS overview | **Weddings CMS (done)**; other types later |
+| `/admin/login` | Supabase Auth sign-in | stub (proxy enforces session when env set) |
+| `/admin/weddings` | Wedding story CRUD, order, publish, soft delete | **done** |
+| `/admin/...` | CRUD for remaining content types | later |
+| `/api/preview` | Enable Next.js draft mode with shared secret | **done** |
+| `/api/preview/disable` | Exit draft mode | **done** |
 | `/api/cloudinary/sign` | Signed upload params for admin only | 2 |
 
 Public content always loads through `src/lib/data/*` — never hardcoded in page components.
@@ -40,7 +41,7 @@ Postgres in Supabase. All editorial tables share:
 3. **`media_assets`** — Cloudinary `public_id`, `resource_type` (`image`|`video`), `format`, width/height, `alt`, `caption`, folder/tags.
 4. **`founders`** — name, role, bio, portrait `media_asset_id`, optional `working_media_id`, sort order, status.
 5. **`collections`** — portfolio groupings (title, slug, description, cover asset, sort, status).
-6. **`wedding_stories`** — title, slug, couple names, location, date, excerpt, body, cover asset, collection id, **`hailo_embed_code`** (owner-supplied raw embed markup only), **`featured`** + **`featured_sort_order`** (homepage featured weddings), status, SEO.
+6. **`wedding_stories`** — title, slug, couple names, location, **`location_type`** (`south_africa`|`international`), date, excerpt, body, cover asset, optional **`cover_url`**, collection id, **`hailo_embed_code`** (owner-supplied raw embed markup only), **`media_kinds`** (`photography`|`film`[]), **`featured`** + **`featured_sort_order`** (homepage featured weddings), **`deleted_at`** (soft delete), status, SEO. Migration **`004_portfolio_weddings.sql`**.
 7. **`story_gallery_items`** — story id, media asset id, caption, alt override, sort order.
 8. **`packages`** — name, slug, price label, blurb, inclusions (text[]), featured flag, sort, status.
 9. **`testimonials`** — quote, attribution, wedding date/location, related story (optional), sort, status.
@@ -171,7 +172,15 @@ Reusable sections (props-only content): `PageIntro`, `EditorialHeading`, `FullBl
 
 Motion: `FadeIn`, `RevealImage`, `PageFade` — restrained Framer Motion; respects `prefers-reduced-motion`.
 
-Inspect at `/design-system` (robots noindex) and any public stub for live chrome. Public marketing pages remain Stage 2+.
+Inspect at `/design-system` (robots noindex), `/` (homepage), `/work` (portfolio), and `/admin/weddings` (CMS). Remaining marketing pages stay stubs until later stages.
+
+### Portfolio & weddings CMS
+
+- Public `/work` loads intro copy from `pages` slug `work` (`work_intro` section) and published `wedding_stories` via `getWeddingStories()`.
+- Filters (client): South Africa, International, Photography, Films — driven by `location_type` / `media_kinds`.
+- Admin writes go through `src/lib/data/stories-admin.ts` (service role when configured; in-memory when Supabase unset).
+- Soft delete sets `deleted_at` and forces draft; UI nudges unpublish first.
+- Draft preview: `/api/preview?secret=PREVIEW_SECRET&slug=/work/[slug]` enables `draftMode`; banner + `/api/preview/disable` to exit.
 
 ## Dependencies (npm)
 

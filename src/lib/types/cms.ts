@@ -95,23 +95,32 @@ export type Collection = {
   seoDescription: string | null;
 };
 
+export type WeddingLocationType = "south_africa" | "international";
+
+export type WeddingMediaKind = "photography" | "film";
+
 export type WeddingStory = {
   id: string;
   slug: string;
   title: string;
   coupleNames: string;
   location: string | null;
+  locationType: WeddingLocationType | null;
   weddingDate: string | null;
   excerpt: string;
   body: string;
   cover: MediaAsset | null;
+  /** Fallback cover when Cloudinary asset is unset (URL or site path). */
+  coverUrl: string | null;
   collectionId: string | null;
   hailoEmbedCode: string | null;
+  mediaKinds: WeddingMediaKind[];
   featured: boolean;
   featuredSortOrder: number;
   sortOrder: number;
   status: ContentStatus;
   publishedAt: string | null;
+  deletedAt: string | null;
   seoTitle: string | null;
   seoDescription: string | null;
 };

@@ -1,6 +1,7 @@
 import { getDataClient, statusFilter } from "@/lib/data/client";
 import { mapCollection, mapStory } from "@/lib/data/mappers";
-import { seedCollections, seedStories } from "@/lib/data/seed-placeholder";
+import { seedCollections } from "@/lib/data/seed-placeholder";
+import { getMemoryStories } from "@/lib/data/stories-memory";
 import type {
   Collection,
   DataQueryOptions,
@@ -12,19 +13,22 @@ export async function getWeddingStories(
 ): Promise<WeddingStory[]> {
   const supabase = await getDataClient();
   if (!supabase) {
-    return filterStatus(seedStories, options.preview);
+    return filterPublic(getMemoryStories(), options.preview);
   }
 
   let query = supabase
     .from("wedding_stories")
     .select("*, cover_media:media_assets!wedding_stories_cover_media_id_fkey(*)")
+    .is("deleted_at", null)
     .order("sort_order", { ascending: true });
 
   const publishedOnly = statusFilter(options.preview);
   if (publishedOnly) query = query.eq("status", publishedOnly);
 
   const { data, error } = await query;
-  if (error || !data) return filterStatus(seedStories, options.preview);
+  if (error || !data) {
+    return filterPublic(getMemoryStories(), options.preview);
+  }
   return data.map((row) => mapStory(row));
 }
 
@@ -32,29 +36,10 @@ export async function getWeddingStories(
 export async function getFeaturedWeddingStories(
   options: DataQueryOptions = {},
 ): Promise<WeddingStory[]> {
-  const supabase = await getDataClient();
-  if (!supabase) {
-    return filterStatus(seedStories, options.preview)
-      .filter((story) => story.featured)
-      .sort((a, b) => a.featuredSortOrder - b.featuredSortOrder);
-  }
-
-  let query = supabase
-    .from("wedding_stories")
-    .select("*, cover_media:media_assets!wedding_stories_cover_media_id_fkey(*)")
-    .eq("featured", true)
-    .order("featured_sort_order", { ascending: true });
-
-  const publishedOnly = statusFilter(options.preview);
-  if (publishedOnly) query = query.eq("status", publishedOnly);
-
-  const { data, error } = await query;
-  if (error || !data) {
-    return filterStatus(seedStories, options.preview)
-      .filter((story) => story.featured)
-      .sort((a, b) => a.featuredSortOrder - b.featuredSortOrder);
-  }
-  return data.map((row) => mapStory(row));
+  const stories = await getWeddingStories(options);
+  return stories
+    .filter((story) => story.featured)
+    .sort((a, b) => a.featuredSortOrder - b.featuredSortOrder);
 }
 
 export async function getWeddingStoryBySlug(
@@ -64,15 +49,17 @@ export async function getWeddingStoryBySlug(
   const supabase = await getDataClient();
   if (!supabase) {
     return (
-      filterStatus(seedStories, options.preview).find((s) => s.slug === slug) ??
-      null
+      filterPublic(getMemoryStories(), options.preview).find(
+        (s) => s.slug === slug,
+      ) ?? null
     );
   }
 
   let query = supabase
     .from("wedding_stories")
     .select("*, cover_media:media_assets!wedding_stories_cover_media_id_fkey(*)")
-    .eq("slug", slug);
+    .eq("slug", slug)
+    .is("deleted_at", null);
 
   const publishedOnly = statusFilter(options.preview);
   if (publishedOnly) query = query.eq("status", publishedOnly);
@@ -80,8 +67,9 @@ export async function getWeddingStoryBySlug(
   const { data, error } = await query.maybeSingle();
   if (error || !data) {
     return (
-      filterStatus(seedStories, options.preview).find((s) => s.slug === slug) ??
-      null
+      filterPublic(getMemoryStories(), options.preview).find(
+        (s) => s.slug === slug,
+      ) ?? null
     );
   }
   return mapStory(data);
@@ -104,6 +92,15 @@ export async function getCollections(
   const { data, error } = await query;
   if (error || !data) return filterStatus(seedCollections, options.preview);
   return data.map((row) => mapCollection(row));
+}
+
+function filterPublic(
+  rows: WeddingStory[],
+  preview?: boolean,
+): WeddingStory[] {
+  const active = rows.filter((row) => !row.deletedAt);
+  if (preview) return active;
+  return active.filter((row) => row.status === "published");
 }
 
 function filterStatus<T extends { status: string }>(

@@ -1,10 +1,11 @@
 import { getDataClient, statusFilter } from "@/lib/data/client";
 import { mapPage } from "@/lib/data/mappers";
-import { seedHomePage } from "@/lib/data/seed-placeholder";
+import { seedHomePage, seedWorkPage } from "@/lib/data/seed-placeholder";
 import type { DataQueryOptions, PageContent } from "@/lib/types/cms";
 
 const seedBySlug: Record<string, PageContent> = {
   home: seedHomePage,
+  work: seedWorkPage,
 };
 
 export async function getPageBySlug(

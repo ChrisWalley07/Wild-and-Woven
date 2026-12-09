@@ -1,5 +1,5 @@
 -- Placeholder seed content for Wild & Woven (clearly marked).
--- Apply after migrations 001–003. Replace via /admin once live.
+-- Apply after migrations 001–004. Replace via /admin once live.
 -- Never invent real couples, venues, or testimonials beyond [PLACEHOLDER] labels.
 
 insert into public.site_settings (
@@ -103,6 +103,29 @@ values (
   seo_description = excluded.seo_description,
   updated_at = now();
 
+insert into public.pages (
+  slug, title, sections, hero_media_id, hero_poster_media_id, hero_video_media_id,
+  status, published_at, seo_title, seo_description
+)
+values (
+  'work',
+  'The Work',
+  '[
+    {"id":"intro","type":"work_intro","heading":"Stories, beautifully told.","body":"An evolving collection of celebrations, places and people that have stayed with us."}
+  ]'::jsonb,
+  null,
+  null,
+  null,
+  'published',
+  now(),
+  'The Work | WILD & WOVEN',
+  '[PLACEHOLDER] Wedding stories — photography and film from South Africa and beyond.'
+) on conflict (slug) do update set
+  sections = excluded.sections,
+  seo_title = excluded.seo_title,
+  seo_description = excluded.seo_description,
+  updated_at = now();
+
 delete from public.founders;
 insert into public.founders (
   name, role, bio, portrait_media_id, working_media_id, sort_order, status, published_at
@@ -140,9 +163,9 @@ values (
 ) on conflict (slug) do nothing;
 
 insert into public.wedding_stories (
-  slug, title, couple_names, location, wedding_date, excerpt, body,
-  cover_media_id, hailo_embed_code, featured, featured_sort_order, sort_order,
-  status, published_at, seo_title
+  slug, title, couple_names, location, location_type, wedding_date, excerpt, body,
+  cover_media_id, cover_url, hailo_embed_code, media_kinds, featured,
+  featured_sort_order, sort_order, status, published_at, seo_title
 )
 values
   (
@@ -150,11 +173,14 @@ values
     '[PLACEHOLDER] Coastal weekend',
     '[PLACEHOLDER Couple A]',
     '[PLACEHOLDER Venue / Location]',
+    'south_africa',
     '2025-01-01',
     '[PLACEHOLDER] Short story excerpt.',
     '[PLACEHOLDER] Longer story body.',
     '11111111-1111-1111-1111-111111111102',
     null,
+    null,
+    '{photography,film}'::public.wedding_media_kind[],
     true,
     1,
     1,
@@ -167,11 +193,14 @@ values
     '[PLACEHOLDER] Garden gathering',
     '[PLACEHOLDER Couple B]',
     '[PLACEHOLDER Venue / Location]',
+    'south_africa',
     '2024-11-01',
     '[PLACEHOLDER] Short story excerpt.',
     '[PLACEHOLDER] Longer story body.',
     '11111111-1111-1111-1111-111111111105',
     null,
+    null,
+    '{photography}'::public.wedding_media_kind[],
     true,
     2,
     2,
@@ -183,12 +212,15 @@ values
     'placeholder-mountain-light',
     '[PLACEHOLDER] Mountain light',
     '[PLACEHOLDER Couple C]',
-    '[PLACEHOLDER Venue / Location]',
+    '[PLACEHOLDER Destination]',
+    'international',
     '2024-09-01',
     '[PLACEHOLDER] Short story excerpt.',
     '[PLACEHOLDER] Longer story body.',
     '11111111-1111-1111-1111-111111111106',
     null,
+    null,
+    '{film}'::public.wedding_media_kind[],
     true,
     3,
     3,
@@ -199,7 +231,9 @@ values
 on conflict (slug) do update set
   couple_names = excluded.couple_names,
   location = excluded.location,
+  location_type = excluded.location_type,
   cover_media_id = excluded.cover_media_id,
+  media_kinds = excluded.media_kinds,
   featured = excluded.featured,
   featured_sort_order = excluded.featured_sort_order,
   updated_at = now();

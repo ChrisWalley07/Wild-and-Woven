@@ -36,6 +36,10 @@ export function HomeHero({
       className="relative isolate min-h-[100svh] bg-olive-deep text-sand overflow-hidden"
       aria-label="Homepage hero"
     >
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-28 bg-gradient-to-b from-olive-deep/75 to-transparent"
+        aria-hidden
+      />
       <div className="grid min-h-[100svh] lg:grid-cols-2">
         <div className="relative order-2 lg:order-1 flex flex-col justify-center px-[var(--spacing-gutter)] py-24 lg:py-28 bg-olive-deep">
           <span

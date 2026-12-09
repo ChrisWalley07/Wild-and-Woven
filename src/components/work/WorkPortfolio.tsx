@@ -42,6 +42,10 @@ export function WorkPortfolio({ heading, lede, stories }: Props) {
         data-tone="charcoal"
         className="relative min-h-[70svh] md:min-h-[85svh] bg-olive-deep text-sand flex items-center overflow-hidden"
       >
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-28 bg-gradient-to-b from-olive-deep/80 to-transparent"
+          aria-hidden
+        />
         <span
           className="type-ghost-mark absolute right-[8%] bottom-[10%] text-ink"
           aria-hidden

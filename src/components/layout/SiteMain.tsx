@@ -13,7 +13,8 @@ export function SiteMain({ children }: { children: React.ReactNode }) {
       tabIndex={-1}
       className={cn(
         "flex-1 outline-none",
-        !theme.overlay && "pt-[var(--header-height)]",
+        // Absolute header: pad light pages; dark heroes sit flush under chrome.
+        theme.contrast === "on-light" && "pt-[var(--header-height)]",
       )}
     >
       {children}

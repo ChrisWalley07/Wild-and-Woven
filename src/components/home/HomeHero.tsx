@@ -1,82 +1,98 @@
 "use client";
 
-import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { Container } from "@/components/layout/Container";
+import { useReducedMotion } from "framer-motion";
+import { MediaImage } from "@/components/media/MediaImage";
 import { SmartBackgroundMedia } from "@/components/media/SmartBackgroundMedia";
 import { FadeIn } from "@/components/motion/FadeIn";
-import { BodyText, HeroHeading } from "@/components/typography/Type";
+import { Button } from "@/components/ui/Button";
 import type { HomeHeroContent } from "@/lib/types/homepage";
 import type { MediaAsset } from "@/lib/types/cms";
+import { cn } from "@/lib/utils/cn";
 
 type Props = {
   content: HomeHeroContent;
+  brandLine?: string;
   video: MediaAsset | null;
   poster: MediaAsset | null;
   fallback: MediaAsset | null;
 };
 
-export function HomeHero({ content, video, poster, fallback }: Props) {
+/**
+ * Split editorial hero — left type plane / right tall media (reference composition).
+ */
+export function HomeHero({
+  content,
+  brandLine,
+  video,
+  poster,
+  fallback,
+}: Props) {
   const reduce = useReducedMotion();
+  const media = video || poster || fallback;
 
   return (
     <section
       data-tone="charcoal"
-      className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-charcoal text-ivory"
+      className="relative isolate min-h-[100svh] bg-olive-deep text-sand overflow-hidden"
       aria-label="Homepage hero"
     >
-      <SmartBackgroundMedia
-        video={video}
-        poster={poster}
-        fallback={fallback}
-        priority
-      />
-      <div
-        className="absolute inset-0 bg-gradient-to-t from-charcoal/92 via-charcoal/45 to-charcoal/25"
-        aria-hidden
-      />
+      <div className="grid min-h-[100svh] lg:grid-cols-2">
+        <div className="relative order-2 lg:order-1 flex flex-col justify-center px-[var(--spacing-gutter)] py-24 lg:py-28 bg-olive-deep">
+          <span
+            className="type-ghost-mark absolute -bottom-6 right-4 text-ink hidden md:block"
+            aria-hidden
+          >
+            W
+          </span>
+          <FadeIn className="relative z-10 max-w-lg mx-auto lg:mx-0 text-center lg:text-left px-2 lg:px-0">
+            <h1 className="type-hero text-gold mb-5 text-balance !text-[clamp(2.25rem,1.1rem+4.5vw,5.25rem)]">
+              {content.headline}
+            </h1>
+            {brandLine && brandLine !== content.headline ? (
+              <p className="type-accent text-gold mb-8">{brandLine}</p>
+            ) : null}
+            <p className="type-nav tracking-[0.05em] text-gold mb-10 max-w-sm mx-auto lg:mx-0">
+              {content.supportingText}
+            </p>
+            <Button href={content.enquireHref} variant="primary">
+              {content.enquireLabel}
+            </Button>
+          </FadeIn>
+        </div>
 
-      <Container className="relative z-10 w-full pb-24 pt-28 sm:pb-28 md:pt-32 lg:pb-16">
-        <FadeIn y={20}>
-          <p className="type-brand text-[clamp(1.1rem,2.4vw,1.65rem)] text-ivory mb-5 md:mb-7 tracking-[0.12em]">
-            {content.brandMark}
-          </p>
-          <HeroHeading
-            as="h1"
-            tone="inverse"
-            className="max-w-4xl mb-4 md:mb-5 text-balance !text-[clamp(2.35rem,1.1rem+5.5vw,5.25rem)]"
-          >
-            {content.headline}
-          </HeroHeading>
-          <BodyText className="max-w-xl text-ivory/75 mb-8 md:mb-10" size="lg">
-            {content.supportingText}
-          </BodyText>
-          <Link
-            href={content.enquireHref}
-            className="type-nav text-ivory border-b border-ivory/50 pb-1 hover:border-ivory transition-colors w-fit inline-flex"
-          >
-            {content.enquireLabel}
-          </Link>
-        </FadeIn>
-      </Container>
+        <div className="relative order-1 lg:order-2 min-h-[42svh] sm:min-h-[50svh] lg:min-h-full bg-ink">
+          {video ? (
+            <SmartBackgroundMedia
+              video={video}
+              poster={poster}
+              fallback={fallback}
+              priority
+            />
+          ) : (
+            <MediaImage
+              asset={media}
+              alt={media?.alt || content.headline}
+              fill
+              priority
+              sizes="(max-width:1024px) 100vw, 50vw"
+              className={cn(
+                "object-cover",
+                !reduce && "transition-transform duration-[1.2s]",
+              )}
+            />
+          )}
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-olive-deep/40 via-transparent to-olive-deep/20 lg:bg-gradient-to-r lg:from-olive-deep/25 lg:via-transparent"
+            aria-hidden
+          />
+        </div>
+      </div>
 
       <a
         href="#introduction"
-        className="absolute bottom-5 left-[var(--spacing-gutter)] z-10 group inline-flex flex-col items-start gap-2 text-ivory/60 hover:text-ivory transition-colors"
+        className="absolute bottom-5 left-[var(--spacing-gutter)] z-10 type-label text-gold hover:text-sand transition-colors"
       >
-        <span className="type-label text-ivory/55">{content.scrollLabel}</span>
-        <motion.span
-          aria-hidden
-          className="block h-8 w-px bg-ivory/40 origin-top"
-          animate={
-            reduce ? undefined : { scaleY: [1, 0.55, 1], opacity: [0.4, 1, 0.4] }
-          }
-          transition={
-            reduce
-              ? undefined
-              : { duration: 2.2, repeat: Infinity, ease: "easeInOut" }
-          }
-        />
+        {content.scrollLabel}
       </a>
     </section>
   );

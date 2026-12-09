@@ -3,10 +3,8 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
-import { Container } from "@/components/layout/Container";
 import { useChromeTheme } from "@/components/layout/ChromeTheme";
 import { isNavItemActive, type NavItem } from "@/lib/design/navigation";
 
@@ -19,10 +17,13 @@ const subscribe = () => () => {};
 const clientTrue = () => true;
 const serverFalse = () => false;
 
+/**
+ * Reference chrome: hamburger left · centred wordmark · ghost Enquire right.
+ * Absolute (not sticky) so it scrolls away with the page. Full-screen overlay menu.
+ */
 export function SiteHeader({ brandName, items }: Props) {
   const { theme, pathname } = useChromeTheme();
   const [openPath, setOpenPath] = useState<string | null>(null);
-  const [scrolled, setScrolled] = useState(false);
   const reduce = useReducedMotion();
   const mounted = useSyncExternalStore(subscribe, clientTrue, serverFalse);
   const menuId = useId();
@@ -35,17 +36,11 @@ export function SiteHeader({ brandName, items }: Props) {
     setOpenPath(next ? pathname : null);
   };
 
-  const solid = !theme.overlay || scrolled || open;
-  const darkSurface = solid && theme.tone === "charcoal";
-  const onDark =
-    darkSurface || (!solid && theme.contrast === "on-dark");
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const onDark = theme.contrast === "on-dark" || theme.tone === "charcoal";
+  const enquire =
+    items.find((item) => item.emphasize || item.href === "/enquire") ??
+    items[items.length - 1];
+  const menuItems = items.filter((item) => item.href !== enquire?.href);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -93,35 +88,34 @@ export function SiteHeader({ brandName, items }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const linkTone = onDark
-    ? "text-ivory/80 hover:text-ivory"
-    : "text-charcoal/75 hover:text-charcoal";
-  const activeTone = onDark ? "text-ivory" : "text-charcoal";
-  const brandTone = onDark ? "text-ivory" : "text-charcoal";
-  const enquireIdle = onDark
-    ? "text-ivory border-ivory/55 hover:border-ivory"
-    : "text-charcoal border-charcoal/40 hover:border-charcoal";
+  const iconTone = onDark
+    ? "text-gold hover:text-sand"
+    : "text-ink hover:text-ink/70";
+  const brandTone = onDark ? "text-gold" : "text-mauve";
+  const ghostBtn = onDark
+    ? "text-gold border-gold hover:bg-gold/10"
+    : "text-ink border-ink/50 hover:border-ink hover:bg-ink/5";
 
-  const mobileMenu = (
+  const overlayMenu = (
     <AnimatePresence>
       {open ? (
         <motion.div
           ref={panelRef}
           id={menuId}
-          key="mobile-nav"
+          key="site-nav"
           role="dialog"
           aria-modal="true"
-          aria-label="Mobile navigation"
-          className="lg:hidden fixed inset-0 z-[80] flex h-dvh min-h-full w-full flex-col bg-ivory text-charcoal"
+          aria-label="Site navigation"
+          className="fixed inset-0 z-[80] flex h-dvh min-h-full w-full flex-col bg-plum text-sand"
           initial={reduce ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduce ? undefined : { opacity: 0 }}
-          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="flex h-[var(--header-height)] shrink-0 items-center justify-between px-[var(--spacing-gutter)] border-b border-charcoal/10">
+          <div className="relative flex h-[var(--header-height)] shrink-0 items-center justify-center px-[var(--spacing-gutter)]">
             <Link
               href="/"
-              className="type-brand text-lg"
+              className="type-brand text-lg md:text-xl text-mauve tracking-[0.02em]"
               onClick={() => setOpenPath(null)}
             >
               {brandName}
@@ -129,53 +123,54 @@ export function SiteHeader({ brandName, items }: Props) {
             <button
               ref={closeRef}
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center border border-charcoal/20"
+              className="absolute right-[var(--spacing-gutter)] inline-flex h-11 w-11 items-center justify-center text-sand/80 hover:text-sand"
               aria-label="Close menu"
               onClick={() => {
                 setOpenPath(null);
                 toggleRef.current?.focus();
               }}
             >
-              <X size={18} aria-hidden />
+              <span className="text-2xl leading-none" aria-hidden>
+                ×
+              </span>
             </button>
           </div>
 
           <nav
-            className="flex flex-1 flex-col justify-center overflow-y-auto px-[var(--spacing-gutter)] py-10"
-            aria-label="Mobile"
+            className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-[var(--spacing-gutter)] py-10"
+            aria-label="Primary"
           >
-            <ul className="flex flex-col gap-1">
-              {items.map((item, index) => {
-                const active = isNavItemActive(pathname, item.href);
-                const emphasize = item.emphasize ?? item.href === "/enquire";
-
-                return (
-                  <motion.li
-                    key={item.href}
-                    initial={reduce ? false : { opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: 0.4,
-                      delay: reduce ? 0 : 0.05 + index * 0.04,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "block py-3 font-serif text-[clamp(2rem,8vw,3rem)] tracking-[0.02em] transition-opacity",
-                        emphasize &&
-                          "mt-4 border-b border-charcoal/30 w-fit pb-2",
-                        active ? "text-charcoal" : "text-charcoal/70",
-                      )}
-                      onClick={() => setOpenPath(null)}
+            <ul className="flex flex-col items-center gap-2 md:gap-3">
+              {[{ href: "/", label: "Home" }, ...menuItems, enquire]
+                .filter(Boolean)
+                .map((item, index) => {
+                  if (!item) return null;
+                  const active = isNavItemActive(pathname, item.href);
+                  return (
+                    <motion.li
+                      key={item.href}
+                      initial={reduce ? false : { opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: 0.4,
+                        delay: reduce ? 0 : 0.04 + index * 0.05,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
                     >
-                      {item.label}
-                    </Link>
-                  </motion.li>
-                );
-              })}
+                      <Link
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "block py-2 font-serif text-[clamp(2.25rem,6vw,3.5rem)] uppercase tracking-[-0.03em] transition-opacity",
+                          active ? "text-sand" : "text-mauve hover:text-sand",
+                        )}
+                        onClick={() => setOpenPath(null)}
+                      >
+                        {item.label}
+                      </Link>
+                    </motion.li>
+                  );
+                })}
             </ul>
           </nav>
         </motion.div>
@@ -186,23 +181,33 @@ export function SiteHeader({ brandName, items }: Props) {
   return (
     <>
       <header
-        data-chrome-tone={solid ? theme.tone : "transparent"}
-        className={cn(
-          "fixed inset-x-0 top-0 z-50 h-[var(--header-height)] transition-[background-color,color,box-shadow,backdrop-filter] duration-500 ease-[var(--ease-out)]",
-          !solid && "bg-transparent",
-          solid &&
-            theme.tone === "ivory" &&
-            "bg-ivory/95 backdrop-blur-md shadow-[0_1px_0_rgba(36,35,32,0.08)]",
-          solid &&
-            theme.tone === "charcoal" &&
-            "bg-charcoal/95 backdrop-blur-md shadow-[0_1px_0_rgba(245,241,233,0.08)]",
-        )}
+        data-chrome-tone={theme.tone}
+        className="absolute inset-x-0 top-0 z-50 h-[var(--header-height)]"
       >
-        <Container className="flex h-full items-center justify-between gap-4">
+        <div className="relative mx-auto flex h-full w-full max-w-[var(--max-width-wide)] items-center px-[var(--spacing-gutter)]">
+          <button
+            ref={toggleRef}
+            type="button"
+            className={cn(
+              "absolute left-[var(--spacing-gutter)] inline-flex h-11 w-11 items-center justify-center transition-colors duration-500",
+              iconTone,
+            )}
+            aria-expanded={open}
+            aria-controls={menuId}
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen(!open)}
+          >
+            <span className="flex w-5 flex-col gap-[5px]" aria-hidden>
+              <span className="block h-px w-full bg-current" />
+              <span className="block h-px w-full bg-current" />
+              <span className="block h-px w-full bg-current" />
+            </span>
+          </button>
+
           <Link
             href="/"
             className={cn(
-              "type-brand text-lg sm:text-xl lg:text-2xl whitespace-nowrap transition-colors duration-500",
+              "mx-auto type-brand text-[clamp(0.95rem,0.7rem+1vw,1.35rem)] transition-colors duration-500",
               brandTone,
             )}
             onClick={() => setOpenPath(null)}
@@ -210,70 +215,21 @@ export function SiteHeader({ brandName, items }: Props) {
             {brandName}
           </Link>
 
-          <nav
-            className="hidden lg:flex items-center gap-7 xl:gap-8"
-            aria-label="Primary"
-          >
-            {items.map((item) => {
-              const active = isNavItemActive(pathname, item.href);
-              const emphasize = item.emphasize ?? item.href === "/enquire";
-
-              if (emphasize) {
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "type-nav px-1 pb-1 border-b transition-colors duration-300",
-                      enquireIdle,
-                      active && (onDark ? "border-ivory" : "border-charcoal"),
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              }
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "type-nav transition-colors duration-300",
-                    linkTone,
-                    active && activeTone,
-                    active &&
-                      "underline underline-offset-[6px] decoration-current/40",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          <button
-            ref={toggleRef}
-            type="button"
-            className={cn(
-              "lg:hidden inline-flex h-11 w-11 shrink-0 items-center justify-center border transition-colors duration-300",
-              onDark
-                ? "border-ivory/35 text-ivory hover:border-ivory"
-                : "border-charcoal/20 text-charcoal hover:border-charcoal/45",
-            )}
-            aria-expanded={open}
-            aria-controls={menuId}
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
-          </button>
-        </Container>
+          {enquire ? (
+            <Link
+              href={enquire.href}
+              className={cn(
+                "absolute right-[var(--spacing-gutter)] hidden sm:inline-flex type-nav px-3 py-2 border transition-colors duration-500",
+                ghostBtn,
+              )}
+            >
+              {enquire.label}
+            </Link>
+          ) : null}
+        </div>
       </header>
 
-      {mounted ? createPortal(mobileMenu, document.body) : null}
+      {mounted ? createPortal(overlayMenu, document.body) : null}
     </>
   );
 }

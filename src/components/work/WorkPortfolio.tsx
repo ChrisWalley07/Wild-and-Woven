@@ -7,7 +7,7 @@ import { Container } from "@/components/layout/Container";
 import { MediaImage } from "@/components/media/MediaImage";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { RevealImage } from "@/components/motion/RevealImage";
-import { BodyText, Meta, PageTitle } from "@/components/typography/Type";
+import { BodyText, Label } from "@/components/typography/Type";
 import { storyCoverAsset } from "@/lib/cloudinary/url";
 import {
   filterWeddingStories,
@@ -23,19 +23,9 @@ type Props = {
   stories: WeddingStory[];
 };
 
-const layouts = [
-  { column: "md:col-span-7", frame: "aspect-[16/11]", offset: "" },
-  { column: "md:col-span-5", frame: "aspect-[3/4]", offset: "md:mt-20" },
-  { column: "md:col-span-5", frame: "aspect-square", offset: "md:mt-8" },
-  {
-    column: "md:col-span-7",
-    frame: "aspect-[4/5] md:aspect-[5/6]",
-    offset: "md:-mt-10",
-  },
-  { column: "md:col-span-6", frame: "aspect-[16/10]", offset: "" },
-  { column: "md:col-span-6", frame: "aspect-[3/4]", offset: "md:mt-16" },
-] as const;
-
+/**
+ * Gallery-style portfolio — charcoal hero, equal portrait grid, caps captions.
+ */
 export function WorkPortfolio({ heading, lede, stories }: Props) {
   const [filter, setFilter] = useState<PortfolioFilter>("all");
   const reduce = useReducedMotion();
@@ -43,25 +33,43 @@ export function WorkPortfolio({ heading, lede, stories }: Props) {
     () => filterWeddingStories(stories, filter),
     [stories, filter],
   );
+  const featured = visible[0];
+  const grid = visible.slice(featured ? 0 : 0);
 
   return (
     <>
-      <header className="bg-ivory pt-[var(--spacing-section-sm)] pb-10 md:pb-14">
-        <Container width="prose">
+      <header
+        data-tone="charcoal"
+        className="relative min-h-[70svh] md:min-h-[85svh] bg-olive-deep text-sand flex items-center overflow-hidden"
+      >
+        <span
+          className="type-ghost-mark absolute right-[8%] bottom-[10%] text-ink"
+          aria-hidden
+        >
+          W
+        </span>
+        <Container className="relative z-10 py-28 text-center">
           <FadeIn>
-            <p className="type-label mb-4">The Work</p>
-            <PageTitle className="mb-5">{heading}</PageTitle>
-            <BodyText size="lg">{lede}</BodyText>
+            <p className="type-label text-gold mb-6 !text-gold">The Work</p>
+            <h1 className="type-hero text-gold mb-5 !text-[clamp(2.5rem,1.2rem+5vw,5.25rem)]">
+              {heading}
+            </h1>
+            <p className="type-accent text-gold mb-8 max-w-lg mx-auto">
+              {lede}
+            </p>
+            <p className="type-nav tracking-[0.05em] text-gold max-w-sm mx-auto !text-gold">
+              Wedding photography &amp; film · South Africa &amp; beyond
+            </p>
           </FadeIn>
         </Container>
       </header>
 
-      <div className="border-y border-charcoal/10 bg-white/70">
+      <div className="border-y border-ink/10 bg-sand">
         <Container>
           <div
             role="toolbar"
             aria-label="Filter weddings"
-            className="flex flex-wrap gap-x-5 gap-y-3 py-4"
+            className="flex flex-wrap justify-center gap-x-6 gap-y-3 py-4"
           >
             {PORTFOLIO_FILTERS.map((item) => {
               const active = filter === item.id;
@@ -72,7 +80,7 @@ export function WorkPortfolio({ heading, lede, stories }: Props) {
                   aria-pressed={active}
                   onClick={() => setFilter(item.id)}
                   className={cn(
-                    "type-nav pb-1 border-b transition-colors",
+                    "type-nav pb-1 border-b transition-colors duration-500",
                     active
                       ? "text-charcoal border-charcoal"
                       : "text-olive-ink border-transparent hover:text-charcoal",
@@ -86,45 +94,56 @@ export function WorkPortfolio({ heading, lede, stories }: Props) {
         </Container>
       </div>
 
+      {featured ? (
+        <section
+          data-tone="charcoal"
+          className="bg-olive-deep text-sand py-16 md:py-20"
+        >
+          <Container className="text-center">
+            <FadeIn>
+              <p className="type-section text-gold mb-4">
+                {featured.coupleNames}
+              </p>
+              <Label tone="inverse" className="!text-gold">
+                {[featured.location, featured.mediaKinds.join(" · ")]
+                  .filter(Boolean)
+                  .join(" | ")}
+              </Label>
+            </FadeIn>
+          </Container>
+        </section>
+      ) : null}
+
       <section
-        className="bg-ivory py-[var(--spacing-section)]"
+        className="bg-sand-light py-[var(--spacing-section)]"
         aria-live="polite"
       >
         <Container>
-          {!visible.length ? (
-            <FadeIn className="max-w-xl py-16">
-              <p className="font-serif text-3xl mb-4">No stories here yet</p>
+          {!grid.length ? (
+            <FadeIn className="max-w-xl py-16 mx-auto text-center">
+              <p className="type-section mb-4">No stories here yet</p>
               <BodyText>
                 [PLACEHOLDER] Published weddings will appear in this curated
                 collection. Adjust filters, or add stories in the admin CMS.
               </BodyText>
             </FadeIn>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-x-8 md:gap-y-20">
-              {visible.map((story, index) => {
-                const layout = layouts[index % layouts.length];
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-12">
+              {grid.map((story, index) => {
                 const cover = storyCoverAsset(story);
                 return (
-                  <article
-                    key={story.id}
-                    className={cn("min-w-0", layout.column, layout.offset)}
-                  >
+                  <article key={story.id}>
                     <RevealImage delay={Math.min(index * 0.05, 0.2)}>
                       <Link
                         href={`/work/${story.slug}`}
                         className="group block focus-visible:outline-none"
                       >
-                        <div
-                          className={cn(
-                            "relative overflow-hidden mb-5 bg-stone",
-                            layout.frame,
-                          )}
-                        >
+                        <div className="relative aspect-[3/4] overflow-hidden mb-4 bg-stone">
                           <MediaImage
                             asset={cover}
                             alt={cover?.alt || story.coupleNames}
                             fill
-                            sizes="(max-width:768px) 100vw, 55vw"
+                            sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw"
                             className={cn(
                               "object-cover",
                               !reduce &&
@@ -132,18 +151,17 @@ export function WorkPortfolio({ heading, lede, stories }: Props) {
                             )}
                           />
                         </div>
-                        <p
+                        <Label
+                          tone="default"
                           className={cn(
-                            "font-serif text-[clamp(1.45rem,1.1rem+1.4vw,2.1rem)] mb-2",
+                            "text-left",
                             !reduce &&
-                              "transition-opacity duration-300 group-hover:opacity-75",
+                              "transition-opacity duration-500 group-hover:opacity-70",
                           )}
                         >
                           {story.coupleNames}
-                        </p>
-                        {story.location ? (
-                          <Meta>{story.location}</Meta>
-                        ) : null}
+                          {story.location ? ` | ${story.location}` : ""}
+                        </Label>
                       </Link>
                     </RevealImage>
                   </article>

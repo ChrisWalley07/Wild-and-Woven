@@ -150,11 +150,31 @@ Server / Cursor binding also accepts `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` 
 
 ## Design system
 
-Brand palette as CSS variables + Tailwind theme tokens: ivory `#F5F1E9`, stone `#DCD5C9`, charcoal `#242320`, olive `#777B65`, white `#FFFFFF`.
+Palette matched to the Olive Heirloom reference (computed hex), exposed as CSS variables + Tailwind tokens:
 
-Small uppercase labels use `--color-olive-ink` (`#4F5343`) for WCAG-friendlier contrast on ivory while keeping the brand olive swatch for larger accents and cinematic moments.
+| Token | Hex | Role |
+| --- | --- | --- |
+| `--color-sand` / `stone` | `#C8BCAC` | Light page bands, soft text on dark |
+| `--color-sand-light` / `ivory` | `#D4CEC4` | Primary light background |
+| `--color-olive-deep` / `charcoal` | `#27290F` | Dark cinematic surfaces, footer |
+| `--color-olive-mid` | `#44471F` | Marquee / thin bands |
+| `--color-plum` | `#2C1119` | Full-screen menu, plum sections |
+| `--color-mauve` / `olive` | `#8F5C63` | CTA fill, menu links, accents |
+| `--color-gold` | `#9D8357` | Type/borders on dark; labels on dark |
+| `--color-ink` | `#0A0000` | Body + labels on light |
+| `--color-caption` | `#191111` | Photo captions on light |
+| `--color-white` | `#FFFFFF` | Rare accents |
 
-Typography: Cormorant Garamond (display) + Manrope (body) via `next/font`, with fluid roles in `globals.css` / `components/typography/Type.tsx` (hero, page title, section, body, labels, nav, captions, meta).
+**WCAG:** gold on sand / sand-light **fails AA** for small text (reference does this on dark only). We keep gold for dark surfaces; on light surfaces labels use ink/caption. Mauve on sand fails for small text — use for large type/CTAs with ink text on mauve fill (CTA ink-on-mauve passes large/UI).
+
+Typography (all free — Google Fonts + system mono; **no commercial licence required**):
+
+1. **Instrument Serif 400** — uppercase display (`next/font`)
+2. **Monsieur La Doulaise 400** — script accents / ghost marks
+3. **Courier New** — caps labels, nav, CTAs, meta (system stack)
+4. **Lato 300** — body copy (~13px / 1.8)
+
+Roles live in `globals.css` / `components/typography/Type.tsx`.
 
 Layout primitives: `Container`, `Section`, `EditorialGrid`, `Breakout`, spacing scale `--space-1`…`--space-11`, max widths narrow/prose/content/wide.
 

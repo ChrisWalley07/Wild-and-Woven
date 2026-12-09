@@ -1,26 +1,31 @@
-import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { FadeIn } from "@/components/motion/FadeIn";
-import { SectionHeading } from "@/components/typography/Type";
+import { Button } from "@/components/ui/Button";
 import type { HomeEnquiryContent } from "@/lib/types/homepage";
 
-export function HomeEnquiry({ content }: { content: HomeEnquiryContent }) {
+export function HomeEnquiry({
+  content,
+  accent,
+}: {
+  content: HomeEnquiryContent;
+  accent?: string | null;
+}) {
   return (
     <section
-      className="bg-ivory text-charcoal py-[var(--spacing-section)]"
+      className="bg-sand text-ink py-[var(--spacing-section)]"
       aria-labelledby="home-enquiry-heading"
     >
       <Container>
-        <FadeIn className="max-w-[44rem]">
-          <SectionHeading id="home-enquiry-heading" className="mb-8">
+        <FadeIn className="mx-auto max-w-[40rem] text-center">
+          <h2 id="home-enquiry-heading" className="type-section mb-5">
             {content.heading}
-          </SectionHeading>
-          <Link
-            href={content.ctaHref}
-            className="type-nav text-lg tracking-[0.14em] text-charcoal border-b border-charcoal pb-1 hover:opacity-70 transition-opacity inline-flex w-fit"
-          >
-            {content.ctaLabel}
-          </Link>
+          </h2>
+          {accent ? (
+            <p className="type-accent text-ink mb-10">{accent}</p>
+          ) : (
+            <div className="mb-10" />
+          )}
+          <Button href={content.ctaHref}>{content.ctaLabel}</Button>
         </FadeIn>
       </Container>
     </section>

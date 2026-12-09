@@ -1,20 +1,35 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import {
+  Instrument_Serif,
+  Lato,
+  Monsieur_La_Doulaise,
+} from "next/font/google";
 import { getSiteSettings } from "@/lib/data";
 import { absoluteUrl, getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
+/** Display — Instrument Serif (Google Fonts, free; matches oliveheirloom.showit.site). */
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
 });
 
-const manrope = Manrope({
-  variable: "--font-manrope",
+/** Script accents — Monsieur La Doulaise (Google Fonts, free). */
+const monsieur = Monsieur_La_Doulaise({
+  variable: "--font-monsieur",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400",
+  display: "swap",
+});
+
+/** Body — Lato 300 (Google Fonts, free). */
+const lato = Lato({
+  variable: "--font-lato",
+  subsets: ["latin"],
+  weight: ["300", "400"],
   display: "swap",
 });
 
@@ -58,9 +73,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${manrope.variable} h-full antialiased`}
+      className={`${instrument.variable} ${monsieur.variable} ${lato.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-ivory text-charcoal">
+      <body className="min-h-full flex flex-col bg-ivory text-ink">
         {children}
       </body>
     </html>

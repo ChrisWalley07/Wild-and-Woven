@@ -23,7 +23,7 @@ export function SiteShell({
     <ChromeThemeProvider>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-charcoal focus:text-ivory focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-olive-deep focus:text-gold focus:px-4 focus:py-2"
       >
         Skip to content
       </a>

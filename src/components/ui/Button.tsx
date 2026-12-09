@@ -3,15 +3,19 @@ import { cn } from "@/lib/utils/cn";
 
 type Variant = "primary" | "secondary" | "ghost" | "inverse";
 
+/**
+ * Reference CTA: mauve fill + ink text/border → hover deep olive + gold
+ * (0.5s), square corners.
+ */
 const variants: Record<Variant, string> = {
   primary:
-    "bg-charcoal text-ivory border border-charcoal hover:bg-olive hover:border-olive",
+    "bg-mauve text-ink border border-ink hover:bg-olive-deep hover:text-gold hover:border-gold",
   secondary:
-    "bg-transparent text-charcoal border border-charcoal/30 hover:border-charcoal",
+    "bg-transparent text-ink border border-ink/40 hover:border-ink hover:bg-olive-deep hover:text-gold",
   ghost:
-    "bg-transparent text-charcoal border border-transparent hover:border-charcoal/25",
+    "bg-transparent text-ink border border-transparent hover:border-ink/25",
   inverse:
-    "bg-ivory text-charcoal border border-ivory hover:bg-stone hover:border-stone",
+    "bg-transparent text-gold border border-gold hover:bg-gold hover:text-olive-deep",
 };
 
 type CommonProps = {
@@ -36,7 +40,7 @@ export function Button({
   ...props
 }: ButtonAsButton | ButtonAsLink) {
   const classes = cn(
-    "inline-flex items-center justify-center gap-2 px-5 py-3 type-nav tracking-[0.14em] transition-colors duration-300",
+    "inline-flex items-center justify-center gap-2 px-6 py-[0.7rem] type-nav tracking-[0.05em] transition-colors duration-500",
     variants[variant],
     className,
   );

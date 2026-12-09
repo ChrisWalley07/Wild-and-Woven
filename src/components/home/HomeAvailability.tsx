@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { FadeIn } from "@/components/motion/FadeIn";
-import { BodyText, SectionHeading } from "@/components/typography/Type";
+import { BodyText } from "@/components/typography/Type";
+import { Button } from "@/components/ui/Button";
 import type { HomeAvailabilityContent } from "@/lib/types/homepage";
 
 type Props = {
@@ -18,23 +18,24 @@ export function HomeAvailability({ content, weddingsPerMonth }: Props) {
 
   return (
     <section
-      className="bg-ivory text-charcoal py-[var(--spacing-section)] border-y border-charcoal/10"
+      data-tone="charcoal"
+      className="bg-olive-deep text-sand py-[var(--spacing-section)]"
       aria-labelledby="home-availability-heading"
     >
       <Container>
-        <FadeIn className="max-w-[40rem]">
-          <SectionHeading id="home-availability-heading" className="mb-6">
+        <FadeIn className="mx-auto max-w-[36rem] text-center">
+          <h2
+            id="home-availability-heading"
+            className="type-section text-gold mb-6"
+          >
             {content.heading}
-          </SectionHeading>
-          <BodyText size="lg" className="mb-8 text-pretty">
+          </h2>
+          <BodyText size="lg" className="mb-10 text-pretty text-sand-light">
             {body}
           </BodyText>
-          <Link
-            href={content.ctaHref}
-            className="type-nav text-charcoal border-b border-charcoal/40 pb-1 hover:border-charcoal transition-colors inline-flex w-fit"
-          >
+          <Button href={content.ctaHref} variant="primary">
             {content.ctaLabel}
-          </Link>
+          </Button>
         </FadeIn>
       </Container>
     </section>

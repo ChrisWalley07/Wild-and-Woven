@@ -49,34 +49,52 @@ export const metadata: Metadata = {
 
 const SWATCHES = [
   {
-    name: "Ivory",
-    token: "--color-ivory",
-    value: "#F5F1E9",
-    className: "bg-ivory border border-charcoal/15",
+    name: "Sand light",
+    token: "--color-sand-light / ivory",
+    value: "#D4CEC4",
+    className: "bg-sand-light border border-ink/15",
   },
   {
-    name: "Stone",
-    token: "--color-stone",
-    value: "#DCD5C9",
-    className: "bg-stone",
+    name: "Sand",
+    token: "--color-sand / stone",
+    value: "#C8BCAC",
+    className: "bg-sand",
   },
   {
-    name: "Charcoal",
-    token: "--color-charcoal",
-    value: "#242320",
-    className: "bg-charcoal text-ivory",
+    name: "Olive deep",
+    token: "--color-olive-deep / charcoal",
+    value: "#27290F",
+    className: "bg-olive-deep text-gold",
   },
   {
-    name: "Muted olive",
-    token: "--color-olive",
-    value: "#777B65",
-    className: "bg-olive text-ivory",
+    name: "Olive mid",
+    token: "--color-olive-mid",
+    value: "#44471F",
+    className: "bg-olive-mid text-gold",
   },
   {
-    name: "White",
-    token: "--color-white",
-    value: "#FFFFFF",
-    className: "bg-white border border-charcoal/15",
+    name: "Plum",
+    token: "--color-plum",
+    value: "#2C1119",
+    className: "bg-plum text-mauve",
+  },
+  {
+    name: "Mauve",
+    token: "--color-mauve / olive",
+    value: "#8F5C63",
+    className: "bg-mauve text-ink",
+  },
+  {
+    name: "Gold",
+    token: "--color-gold",
+    value: "#9D8357",
+    className: "bg-gold text-olive-deep",
+  },
+  {
+    name: "Ink",
+    token: "--color-ink",
+    value: "#0A0000",
+    className: "bg-ink text-sand",
   },
 ] as const;
 
@@ -99,8 +117,8 @@ export default function DesignSystemPage() {
       <PageIntro
         eyebrow="Internal"
         title="Design system"
-        subheading="Editorial luxury · contemporary African palette · cinematic film moments"
-        lede="Tokens, typography, spacing, grids, and every reusable component. Photography leads; no card chrome. This route is noindex."
+        subheading="Olive Heirloom–matched palette & type · Wild & Woven content"
+        lede="Tokens, typography, spacing, grids, and every reusable component. Photography leads; square corners; no card chrome. This route is noindex."
         meta="Inspect at ~375 · 768 · 1280+"
       />
 
@@ -118,24 +136,25 @@ export default function DesignSystemPage() {
       </nav>
 
       {/* Colour */}
-      <Section id="colour" tone="white" eyebrow="Colour" heading="Palette">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-5 md:gap-6">
+      <Section id="colour" tone="ivory" eyebrow="Colour" heading="Palette">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-5 md:gap-6">
           {SWATCHES.map((swatch) => (
             <div key={swatch.name} className="space-y-3">
               <div className={`aspect-[4/5] ${swatch.className}`} />
               <div>
-                <p className="font-serif text-xl">{swatch.name}</p>
+                <p className="font-serif text-xl uppercase tracking-[-0.02em]">
+                  {swatch.name}
+                </p>
                 <Meta className="mt-1">{swatch.value}</Meta>
                 <Caption className="mt-1">{swatch.token}</Caption>
               </div>
             </div>
           ))}
         </div>
-        <p className="type-caption mt-8 max-w-2xl">
-          Small labels use{" "}
-          <code className="text-charcoal">--color-olive-ink (#4F5343)</code> for
-          WCAG-friendlier contrast on ivory while preserving brand olive for
-          larger accents and cinematic moments.
+        <p className="type-body mt-8 max-w-2xl text-ink">
+          Extracted from oliveheirloom.showit.site. Gold and mauve on sand fail
+          WCAG AA for small text — use gold on deep olive/plum only; ink on
+          light surfaces. CTA: ink on mauve fill (passes for UI/large).
         </p>
       </Section>
 
@@ -144,39 +163,44 @@ export default function DesignSystemPage() {
         id="type"
         tone="ivory"
         eyebrow="Typography"
-        heading="Cormorant & Manrope"
-        lede="Fluid roles that scale from mobile to desktop. Serif for expression; sans for clarity."
+        heading="Instrument · Monsieur · Courier · Lato"
+        lede="All free via Google Fonts / system mono. Hierarchy is family + size, not weight."
       >
         <div className="space-y-12">
-          <div className="space-y-3 border-b border-charcoal/10 pb-10">
-            <Label>Hero heading</Label>
+          <div className="space-y-3 border-b border-ink/10 pb-10">
+            <Label>Hero heading · Instrument Serif</Label>
             <HeroHeading as="p">WILD &amp; WOVEN</HeroHeading>
           </div>
-          <div className="space-y-3 border-b border-charcoal/10 pb-10">
+          <div className="space-y-3 border-b border-ink/10 pb-10">
+            <Label>Script accent · Monsieur La Doulaise</Label>
+            <p className="type-accent text-ink">Two perspectives</p>
+          </div>
+          <div className="space-y-3 border-b border-ink/10 pb-10">
             <Label>Page title</Label>
             <PageTitle as="p">The Work</PageTitle>
           </div>
-          <div className="space-y-3 border-b border-charcoal/10 pb-10">
+          <div className="space-y-3 border-b border-ink/10 pb-10">
             <Label>Section heading</Label>
             <SectionHeading as="p">Two perspectives</SectionHeading>
             <Subheading>One extraordinary story.</Subheading>
           </div>
           <div className="grid gap-10 md:grid-cols-2">
             <div className="space-y-3">
-              <Label>Body · large</Label>
+              <Label>Body · Lato 300</Label>
               <BodyText size="lg">
-                Manrope carries body copy with a clean international feel. Keep
-                line length comfortable; favour whitespace over decoration.
+                Lato Light carries body copy at ~13px / 1.8, often in a narrow
+                measure. Keep line length comfortable; favour whitespace over
+                decoration.
               </BodyText>
             </div>
             <div className="space-y-4">
               <div>
-                <Label className="mb-2">Small uppercase label</Label>
+                <Label className="mb-2">Courier label</Label>
                 <p className="type-label">South Africa &amp; destinations</p>
               </div>
               <div>
                 <Label className="mb-2">Navigation</Label>
-                <p className="type-nav text-charcoal">The Work</p>
+                <p className="type-nav text-ink">The Work</p>
               </div>
               <div>
                 <Label className="mb-2">Caption &amp; meta</Label>

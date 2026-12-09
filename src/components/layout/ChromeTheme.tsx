@@ -28,20 +28,14 @@ type ChromeThemeContextValue = {
   pathname: string;
 };
 
-const DEFAULT_THEME: ChromeThemeConfig = {
-  overlay: false,
-  tone: "ivory",
-  contrast: "on-light",
-};
-
 const ChromeThemeContext = createContext<ChromeThemeContextValue | null>(null);
 
 function themeForPath(pathname: string): ChromeThemeConfig {
-  if (pathname === "/") {
-    // Cinematic hero — light type over media until scroll settles to ivory.
-    return { overlay: true, tone: "ivory", contrast: "on-dark" };
+  // Absolute header over dark heroes (scrolls away with the page).
+  if (pathname === "/" || pathname === "/work" || pathname.startsWith("/work/")) {
+    return { overlay: true, tone: "charcoal", contrast: "on-dark" };
   }
-  return { ...DEFAULT_THEME };
+  return { overlay: true, tone: "ivory", contrast: "on-light" };
 }
 
 export function ChromeThemeProvider({

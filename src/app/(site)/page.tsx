@@ -8,8 +8,9 @@ import { HomeHero } from "@/components/home/HomeHero";
 import { HomeIntroduction } from "@/components/home/HomeIntroduction";
 import { HomeTestimonials } from "@/components/home/HomeTestimonials";
 import { HomeTwoPerspectives } from "@/components/home/HomeTwoPerspectives";
+import { MarqueeBand } from "@/components/motion/MarqueeBand";
 import { PageFade } from "@/components/motion/PageFade";
-import { getHomepageContent } from "@/lib/data";
+import { getHomepageContent, getSiteSettings } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,20 +38,32 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Complete homepage — all copy/media/CTAs from the CMS data layer.
- * Admin editing UI is a later stage; loaders + schema are ready for it.
+ * Homepage — CMS content in Olive Heirloom–inspired layout rhythm.
  */
 export default async function HomePage() {
-  const home = await getHomepageContent();
+  const [home, settings] = await Promise.all([
+    getHomepageContent(),
+    getSiteSettings(),
+  ]);
+
+  const brandLine = settings.brandLine;
+  const marqueeText = [
+    "Photography",
+    "Film",
+    settings.locationLabel || "South Africa",
+    "Destination",
+  ].join(" · ");
 
   return (
     <PageFade>
       <HomeHero
         content={home.hero}
+        brandLine={brandLine}
         video={home.heroVideo}
         poster={home.heroPoster}
         fallback={home.heroFallback}
       />
+      <MarqueeBand text={marqueeText} tone="olive" />
       <HomeIntroduction content={home.intro} />
       <HomeFeaturedWeddings
         content={home.featured}
@@ -60,6 +73,10 @@ export default async function HomePage() {
         content={home.film}
         still={home.filmStill}
         video={home.filmVideo}
+      />
+      <MarqueeBand
+        text={`${home.perspectives.eyebrow} · ${settings.brandName}`}
+        tone="charcoal"
       />
       <HomeTwoPerspectives
         content={home.perspectives}
@@ -74,7 +91,7 @@ export default async function HomePage() {
         content={home.testimonialsHeading}
         testimonials={home.testimonials}
       />
-      <HomeEnquiry content={home.enquiry} />
+      <HomeEnquiry content={home.enquiry} accent={brandLine} />
     </PageFade>
   );
 }

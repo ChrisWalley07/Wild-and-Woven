@@ -1,20 +1,29 @@
 import { Container } from "@/components/layout/Container";
 import { FadeIn } from "@/components/motion/FadeIn";
-import { BodyText, SectionHeading } from "@/components/typography/Type";
+import { BodyText } from "@/components/typography/Type";
 import type { HomeApproachContent } from "@/lib/types/homepage";
 
 export function HomeApproach({ content }: { content: HomeApproachContent }) {
   return (
     <section
-      className="bg-stone/40 text-charcoal py-[var(--spacing-section)]"
+      className="bg-sand text-ink py-[var(--spacing-section)]"
       aria-labelledby="home-approach-heading"
     >
       <Container>
-        <FadeIn className="max-w-[44rem] mx-auto text-center md:text-left md:mx-0">
-          <SectionHeading id="home-approach-heading" className="mb-8">
+        <FadeIn className="relative mx-auto max-w-[36rem] text-center">
+          <span
+            className="type-ghost-mark absolute left-1/2 top-0 -translate-x-1/2 text-ink"
+            aria-hidden
+          >
+            &
+          </span>
+          <h2
+            id="home-approach-heading"
+            className="type-section relative z-10 mb-8"
+          >
             {content.heading}
-          </SectionHeading>
-          <BodyText size="lg" className="text-pretty">
+          </h2>
+          <BodyText size="lg" className="relative z-10 text-pretty">
             {content.body}
           </BodyText>
         </FadeIn>

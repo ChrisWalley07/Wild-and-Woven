@@ -6,12 +6,7 @@ import {
 import { MediaImage } from "@/components/media/MediaImage";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { RevealImage } from "@/components/motion/RevealImage";
-import {
-  BodyText,
-  Label,
-  Meta,
-  SectionHeading,
-} from "@/components/typography/Type";
+import { BodyText, Meta } from "@/components/typography/Type";
 import type { HomePerspectivesContent } from "@/lib/types/homepage";
 import type { Founder } from "@/lib/types/cms";
 
@@ -23,16 +18,18 @@ type Props = {
 export function HomeTwoPerspectives({ content, founders }: Props) {
   return (
     <section
-      className="bg-ivory text-charcoal py-[var(--spacing-section)]"
+      className="bg-sand-light text-ink py-[var(--spacing-section)]"
       aria-labelledby="home-perspectives-heading"
     >
       <Container>
-        <FadeIn className="max-w-[42rem] mb-14 md:mb-20">
-          <Label className="mb-3">{content.eyebrow}</Label>
-          <SectionHeading id="home-perspectives-heading" className="mb-5">
+        <FadeIn className="mx-auto max-w-[40rem] text-center mb-14 md:mb-20">
+          <p className="type-accent text-ink mb-4">{content.eyebrow}</p>
+          <h2 id="home-perspectives-heading" className="type-section mb-5">
             {content.heading}
-          </SectionHeading>
-          <BodyText size="lg">{content.body}</BodyText>
+          </h2>
+          <BodyText size="lg" className="mx-auto max-w-md">
+            {content.body}
+          </BodyText>
         </FadeIn>
 
         <div className="space-y-[var(--spacing-section-sm)]">

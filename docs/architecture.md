@@ -35,7 +35,7 @@ Postgres in Supabase. All editorial tables share:
 
 ### Tables
 
-1. **`site_settings`** (singleton row) — brand name, brand line, contact email/phone, social URLs, default SEO, enquire intro.
+1. **`site_settings`** (singleton row) — brand name, brand line, brand description, location/availability copy, ordered `navigation` JSON, contact email/phone, Instagram URL, default SEO, enquire intro. Email/Instagram render in the footer only when set.
 2. **`pages`** — keyed by `slug` (`home`, `our-story`, `experience`, `enquire`, …). JSON `sections` for flexible blocks (headings, body, CTAs) editable in admin.
 3. **`media_assets`** — Cloudinary `public_id`, `resource_type` (`image`|`video`), `format`, width/height, `alt`, `caption`, folder/tags.
 4. **`founders`** — name, role, bio, portrait `media_asset_id`, sort order, status.
@@ -159,9 +159,19 @@ Layout primitives: `Container`, `Section`, `EditorialGrid`, `Breakout`, spacing 
 
 Reusable sections (props-only content): `PageIntro`, `EditorialHeading`, `FullBleedImage`, `SplitSection`, `ImageGallery`, `ImageCaption`, `VideoHero`, `CinematicSection`, `TestimonialBlock`, `CallToAction`, plus chrome `SiteHeader` / mobile nav / `SiteFooter`, `TextLink`, `Button`.
 
+### Global navigation & footer
+
+- Wired through `(site)/layout` → `SiteShell` (every public route, including stubs and `/design-system`).
+- **`/admin` uses its own layout** without public header/footer — CMS chrome stays separate from the marketing site.
+- Nav labels/order and footer copy come from `site_settings` via `getSiteSettings()` / `getNavigation()` — no hardcoded brand content in chrome components.
+- Header themes: transparent overlay on `/` (ivory after scroll); other routes solid ivory by default. Pages can override with `<ChromeTheme overlay tone contrast />` (e.g. charcoal cinematic).
+- Active links use `aria-current="page"`; `/work/[slug]` and `/journal/[slug]` mark their parent. Enquire uses a refined underline/outline treatment, not a large button.
+- Mobile: full-screen overlay, focus trap, Esc, return focus, skip link; respects `prefers-reduced-motion`.
+- Footer: wordmark, brand line, description, nav, location, availability; Instagram + email only when present in settings. Copyright year via client `CopyrightYear`.
+
 Motion: `FadeIn`, `RevealImage`, `PageFade` — restrained Framer Motion; respects `prefers-reduced-motion`.
 
-Inspect at `/design-system` (robots noindex). Public marketing pages remain Stage 2+.
+Inspect at `/design-system` (robots noindex) and any public stub for live chrome. Public marketing pages remain Stage 2+.
 
 ## Dependencies (npm)
 

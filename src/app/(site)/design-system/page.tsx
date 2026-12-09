@@ -289,9 +289,13 @@ export default function DesignSystemPage() {
             </span>
           </div>
           <Caption>
-            Header, mobile menu, and footer are live in the site chrome above and
-            below — resize to ~375px and open the menu (Esc closes; focus moves
-            into the panel).
+            Header, full-screen mobile menu, and footer are live site chrome from
+            CMS settings — resize to ~375 / 768 / 1280+, check Enquire underline
+            treatment, aria-current on the active route, Esc + focus trap in the
+            menu, and footer fields (Instagram/email hide when unset). Homepage
+            uses a transparent overlay header; mount{" "}
+            <code className="text-charcoal">&lt;ChromeTheme /&gt;</code> on a
+            page to force charcoal or overlay contrast.
           </Caption>
         </Section>
 

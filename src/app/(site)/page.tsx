@@ -1,88 +1,80 @@
-import { Button } from "@/components/ui/Button";
-import { Container } from "@/components/layout/Container";
-import { Section } from "@/components/layout/Section";
-import { MediaImage } from "@/components/media/MediaImage";
-import { FadeIn } from "@/components/motion/FadeIn";
-import { getPageBySlug, getSiteSettings, getWeddingStories } from "@/lib/data";
+import type { Metadata } from "next";
+import { HomeApproach } from "@/components/home/HomeApproach";
+import { HomeAvailability } from "@/components/home/HomeAvailability";
+import { HomeEnquiry } from "@/components/home/HomeEnquiry";
+import { HomeFeaturedWeddings } from "@/components/home/HomeFeaturedWeddings";
+import { HomeFilmFeature } from "@/components/home/HomeFilmFeature";
+import { HomeHero } from "@/components/home/HomeHero";
+import { HomeIntroduction } from "@/components/home/HomeIntroduction";
+import { HomeTestimonials } from "@/components/home/HomeTestimonials";
+import { HomeTwoPerspectives } from "@/components/home/HomeTwoPerspectives";
+import { PageFade } from "@/components/motion/PageFade";
+import { getHomepageContent } from "@/lib/data";
+import { absoluteUrl } from "@/lib/site";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const home = await getHomepageContent();
+  const title = home.seoTitle ?? "WILD & WOVEN";
+  const description =
+    home.seoDescription ??
+    "Two perspectives. One extraordinary story. Wedding photography and cinematography from South Africa and beyond.";
+
+  return {
+    title: {
+      absolute: title,
+    },
+    description,
+    alternates: {
+      canonical: absoluteUrl("/"),
+    },
+    openGraph: {
+      title,
+      description,
+      url: absoluteUrl("/"),
+      type: "website",
+    },
+  };
+}
 
 /**
- * Stage 1 home shell — content from data layer only.
- * Full editorial homepage lands in Stage 2.
+ * Complete homepage — all copy/media/CTAs from the CMS data layer.
+ * Admin editing UI is a later stage; loaders + schema are ready for it.
  */
 export default async function HomePage() {
-  const [settings, page, stories] = await Promise.all([
-    getSiteSettings(),
-    getPageBySlug("home"),
-    getWeddingStories(),
-  ]);
-
-  const hero = page?.sections.find((s) => s.type === "hero");
-  const intro = page?.sections.find((s) => s.type === "richtext");
+  const home = await getHomepageContent();
 
   return (
-    <>
-      <section className="relative overflow-hidden border-b border-charcoal/10">
-        <Container className="grid gap-10 py-16 md:grid-cols-12 md:gap-8 md:py-24 lg:py-28">
-          <FadeIn className="md:col-span-6 lg:col-span-5 flex flex-col justify-center">
-            <p className="nav-label text-olive mb-4">
-              {String(hero?.eyebrow ?? "[PLACEHOLDER] South Africa & beyond")}
-            </p>
-            <h1 className="font-serif text-[clamp(2.5rem,10vw,4.5rem)] md:text-6xl lg:text-7xl tracking-[0.04em] uppercase text-balance break-words mb-6">
-              {String(hero?.heading ?? settings.brandName)}
-            </h1>
-            <p className="text-lg md:text-xl text-charcoal/75 max-w-md mb-8">
-              {String(hero?.subheading ?? settings.brandLine)}
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button href={String(hero?.ctaHref ?? "/work")}>
-                {String(hero?.ctaLabel ?? "View the work")}
-              </Button>
-              <Button href="/design-system" variant="secondary">
-                Design system
-              </Button>
-            </div>
-            <p className="mt-8 text-sm text-olive max-w-sm">
-              Stage 1 foundation — placeholder content from the CMS data layer /
-              seed. Full pages arrive in Stage 2.
-            </p>
-          </FadeIn>
-
-          <FadeIn delay={0.12} className="md:col-span-6 lg:col-span-7 relative min-h-[50vh] md:min-h-[70vh]">
-            <div className="absolute inset-0 bg-stone">
-              <MediaImage
-                asset={page?.heroMedia}
-                fill
-                priority
-                sizes="(max-width: 768px) 100vw, 55vw"
-                className="object-cover"
-                alt={page?.heroMedia?.alt}
-              />
-            </div>
-          </FadeIn>
-        </Container>
-      </section>
-
-      <Section
-        eyebrow="Studio"
-        heading={String(intro?.heading ?? "[PLACEHOLDER] Editorial films & photographs")}
-        lede={String(
-          intro?.body ??
-            "[PLACEHOLDER] Spontaneity and connection — wild energy, woven stories.",
-        )}
-      >
-        <FadeIn>
-          <div className="editorial-rule mb-10" />
-          <p className="nav-label text-olive mb-4">From the data layer</p>
-          <ul className="grid gap-6 md:grid-cols-3">
-            {stories.map((story) => (
-              <li key={story.id} className="border-t border-charcoal/15 pt-4">
-                <p className="font-serif text-2xl mb-2">{story.title}</p>
-                <p className="text-sm text-charcoal/70">{story.excerpt}</p>
-              </li>
-            ))}
-          </ul>
-        </FadeIn>
-      </Section>
-    </>
+    <PageFade>
+      <HomeHero
+        content={home.hero}
+        video={home.heroVideo}
+        poster={home.heroPoster}
+        fallback={home.heroFallback}
+      />
+      <HomeIntroduction content={home.intro} />
+      <HomeFeaturedWeddings
+        content={home.featured}
+        stories={home.featuredStories}
+      />
+      <HomeFilmFeature
+        content={home.film}
+        still={home.filmStill}
+        video={home.filmVideo}
+      />
+      <HomeTwoPerspectives
+        content={home.perspectives}
+        founders={home.founders}
+      />
+      <HomeApproach content={home.approach} />
+      <HomeAvailability
+        content={home.availability}
+        weddingsPerMonth={home.weddingsPerMonth}
+      />
+      <HomeTestimonials
+        content={home.testimonialsHeading}
+        testimonials={home.testimonials}
+      />
+      <HomeEnquiry content={home.enquiry} />
+    </PageFade>
   );
 }

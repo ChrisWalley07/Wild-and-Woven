@@ -64,9 +64,11 @@ export function SectionHeading({
   className,
   tone = "default",
   balance = true,
-}: Common & { as?: "h2" | "h3" | "p" }) {
+  id,
+}: Common & { as?: "h2" | "h3" | "p"; id?: string }) {
   return (
     <Tag
+      id={id}
       className={withTone("type-section", { children, className, tone, balance })}
     >
       {children}

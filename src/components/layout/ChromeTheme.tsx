@@ -38,7 +38,8 @@ const ChromeThemeContext = createContext<ChromeThemeContextValue | null>(null);
 
 function themeForPath(pathname: string): ChromeThemeConfig {
   if (pathname === "/") {
-    return { overlay: true, tone: "ivory", contrast: "on-light" };
+    // Cinematic hero — light type over media until scroll settles to ivory.
+    return { overlay: true, tone: "ivory", contrast: "on-dark" };
   }
   return { ...DEFAULT_THEME };
 }

@@ -6,7 +6,7 @@ Foundation for a production CMS-backed site. Public pages are **not** fully buil
 
 | Route | Purpose | Stage |
 | --- | --- | --- |
-| `/` | Home (hero, featured work, brand line) | 2+ |
+| `/` | Home (complete editorial + cinematic homepage) | **Home (done)** |
 | `/work` | Portfolio / collections index | 2 |
 | `/work/[slug]` | Individual wedding story (gallery + Hailo film) | 2 |
 | `/our-story` | Studio story + founder profiles | 2 |
@@ -35,12 +35,12 @@ Postgres in Supabase. All editorial tables share:
 
 ### Tables
 
-1. **`site_settings`** (singleton row) — brand name, brand line, brand description, location/availability copy, ordered `navigation` JSON, contact email/phone, Instagram URL, default SEO, enquire intro. Email/Instagram render in the footer only when set.
-2. **`pages`** — keyed by `slug` (`home`, `our-story`, `experience`, `enquire`, …). JSON `sections` for flexible blocks (headings, body, CTAs) editable in admin.
+1. **`site_settings`** (singleton row) — brand name, brand line, brand description, location/availability copy, ordered `navigation` JSON, **`weddings_per_month`** (homepage limited availability; confirm operationally), contact email/phone, Instagram URL, default SEO, enquire intro. Email/Instagram render in the footer only when set.
+2. **`pages`** — keyed by `slug` (`home`, `our-story`, `experience`, `enquire`, …). JSON `sections` for flexible blocks (headings, body, CTAs) editable in admin. Home also uses `hero_media_id`, `hero_poster_media_id`, `hero_video_media_id`.
 3. **`media_assets`** — Cloudinary `public_id`, `resource_type` (`image`|`video`), `format`, width/height, `alt`, `caption`, folder/tags.
-4. **`founders`** — name, role, bio, portrait `media_asset_id`, sort order, status.
+4. **`founders`** — name, role, bio, portrait `media_asset_id`, optional `working_media_id`, sort order, status.
 5. **`collections`** — portfolio groupings (title, slug, description, cover asset, sort, status).
-6. **`wedding_stories`** — title, slug, couple names, location, date, excerpt, body, cover asset, collection id, **`hailo_embed_code`** (owner-supplied raw embed markup only), status, SEO.
+6. **`wedding_stories`** — title, slug, couple names, location, date, excerpt, body, cover asset, collection id, **`hailo_embed_code`** (owner-supplied raw embed markup only), **`featured`** + **`featured_sort_order`** (homepage featured weddings), status, SEO.
 7. **`story_gallery_items`** — story id, media asset id, caption, alt override, sort order.
 8. **`packages`** — name, slug, price label, blurb, inclusions (text[]), featured flag, sort, status.
 9. **`testimonials`** — quote, attribution, wedding date/location, related story (optional), sort, status.

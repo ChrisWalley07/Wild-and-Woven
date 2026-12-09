@@ -3,7 +3,11 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
-/** Restrained entrance — respects prefers-reduced-motion. */
+/**
+ * Restrained entrance — respects prefers-reduced-motion.
+ * Treat unknown (`null` during SSR/hydration) as reduced so content
+ * never ships hidden at opacity 0 before the media query resolves.
+ */
 export function FadeIn({
   children,
   className,
@@ -16,8 +20,9 @@ export function FadeIn({
   y?: number;
 }) {
   const reduce = useReducedMotion();
+  const animate = reduce === false;
 
-  if (reduce) {
+  if (!animate) {
     return <div className={className}>{children}</div>;
   }
 
@@ -44,7 +49,8 @@ export function FadeInItem({
   delay?: number;
 }) {
   const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
+  const animate = reduce === false;
+  if (!animate) return <div className={className}>{children}</div>;
 
   return (
     <motion.div

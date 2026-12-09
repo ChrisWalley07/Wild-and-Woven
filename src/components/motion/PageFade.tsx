@@ -11,8 +11,9 @@ export function PageFade({
   className?: string;
 }) {
   const reduce = useReducedMotion();
+  const animate = reduce === false;
 
-  if (reduce) {
+  if (!animate) {
     return <div className={className}>{children}</div>;
   }
 

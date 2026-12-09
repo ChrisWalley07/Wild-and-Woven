@@ -14,8 +14,10 @@ export function RevealImage({
   delay?: number;
 }) {
   const reduce = useReducedMotion();
+  // null (SSR/hydration) → skip animation so content is never hidden.
+  const animate = reduce === false;
 
-  if (reduce) {
+  if (!animate) {
     return <div className={className}>{children}</div>;
   }
 

@@ -1,15 +1,11 @@
 import Link from "next/link";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { Container } from "@/components/layout/Container";
 import {
   getSupabaseServiceRoleKey,
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils/cn";
-
-const NAV = [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/weddings", label: "Weddings" },
-] as const;
 
 export function AdminShell({
   children,
@@ -33,20 +29,7 @@ export function AdminShell({
               WILD &amp; WOVEN Admin
             </Link>
           </div>
-          <nav aria-label="Admin" className="flex flex-wrap gap-5">
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="type-nav text-olive-ink hover:text-charcoal"
-              >
-                {item.label}
-              </Link>
-            ))}
-            <Link href="/" className="type-nav text-charcoal/55 hover:text-charcoal">
-              View site
-            </Link>
-          </nav>
+          <AdminNav />
         </Container>
       </header>
 

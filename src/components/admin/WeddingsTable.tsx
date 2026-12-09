@@ -99,6 +99,7 @@ export function WeddingsTable({ stories }: { stories: WeddingStory[] }) {
                         type="button"
                         className="text-xs underline disabled:opacity-30"
                         disabled={pending || index === 0}
+                        aria-label={`Move ${story.coupleNames} up`}
                         onClick={() =>
                           run(() => moveWeddingStory(story.id, "up"))
                         }
@@ -109,6 +110,7 @@ export function WeddingsTable({ stories }: { stories: WeddingStory[] }) {
                         type="button"
                         className="text-xs underline disabled:opacity-30"
                         disabled={pending || index === stories.length - 1}
+                        aria-label={`Move ${story.coupleNames} down`}
                         onClick={() =>
                           run(() => moveWeddingStory(story.id, "down"))
                         }
@@ -141,6 +143,11 @@ export function WeddingsTable({ stories }: { stories: WeddingStory[] }) {
                       type="button"
                       className="text-xs underline disabled:opacity-40"
                       disabled={pending}
+                      aria-label={
+                        story.status === "published"
+                          ? `Unpublish ${story.coupleNames}`
+                          : `Publish ${story.coupleNames}`
+                      }
                       onClick={() =>
                         run(() =>
                           setWeddingStoryStatus(
@@ -159,6 +166,12 @@ export function WeddingsTable({ stories }: { stories: WeddingStory[] }) {
                     type="button"
                     className="text-xs underline disabled:opacity-40"
                     disabled={pending}
+                    aria-pressed={story.featured}
+                    aria-label={
+                      story.featured
+                        ? `Remove ${story.coupleNames} from featured`
+                        : `Feature ${story.coupleNames} on homepage`
+                    }
                     onClick={() =>
                       run(() =>
                         setWeddingStoryFeatured(story.id, !story.featured),
@@ -173,6 +186,7 @@ export function WeddingsTable({ stories }: { stories: WeddingStory[] }) {
                     <Link
                       href={`/admin/weddings/${story.id}`}
                       className="underline"
+                      aria-label={`Edit ${story.coupleNames}`}
                     >
                       Edit
                     </Link>
@@ -181,6 +195,7 @@ export function WeddingsTable({ stories }: { stories: WeddingStory[] }) {
                       className="underline text-charcoal/60"
                       target="_blank"
                       rel="noreferrer"
+                      aria-label={`View ${story.coupleNames} on site`}
                     >
                       View
                     </Link>
@@ -188,6 +203,7 @@ export function WeddingsTable({ stories }: { stories: WeddingStory[] }) {
                       type="button"
                       className="text-xs text-charcoal/70 underline disabled:opacity-40"
                       disabled={pending}
+                      aria-label={`Delete ${story.coupleNames}`}
                       onClick={() => confirmDelete(story)}
                     >
                       Delete

@@ -16,7 +16,7 @@ export async function getFounders(
   let query = supabase
     .from("founders")
     .select(
-      "*, portrait_media:media_assets!founders_portrait_media_id_fkey(*)",
+      "*, portrait_media:media_assets!founders_portrait_media_id_fkey(*), working_media:media_assets!founders_working_media_id_fkey(*)",
     )
     .order("sort_order", { ascending: true });
 

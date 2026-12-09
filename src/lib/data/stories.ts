@@ -28,6 +28,35 @@ export async function getWeddingStories(
   return data.map((row) => mapStory(row));
 }
 
+/** Homepage featured weddings — featured flag + featured_sort_order. */
+export async function getFeaturedWeddingStories(
+  options: DataQueryOptions = {},
+): Promise<WeddingStory[]> {
+  const supabase = await getDataClient();
+  if (!supabase) {
+    return filterStatus(seedStories, options.preview)
+      .filter((story) => story.featured)
+      .sort((a, b) => a.featuredSortOrder - b.featuredSortOrder);
+  }
+
+  let query = supabase
+    .from("wedding_stories")
+    .select("*, cover_media:media_assets!wedding_stories_cover_media_id_fkey(*)")
+    .eq("featured", true)
+    .order("featured_sort_order", { ascending: true });
+
+  const publishedOnly = statusFilter(options.preview);
+  if (publishedOnly) query = query.eq("status", publishedOnly);
+
+  const { data, error } = await query;
+  if (error || !data) {
+    return filterStatus(seedStories, options.preview)
+      .filter((story) => story.featured)
+      .sort((a, b) => a.featuredSortOrder - b.featuredSortOrder);
+  }
+  return data.map((row) => mapStory(row));
+}
+
 export async function getWeddingStoryBySlug(
   slug: string,
   options: DataQueryOptions = {},

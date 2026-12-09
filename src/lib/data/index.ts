@@ -1,7 +1,9 @@
 export { getSiteSettings } from "@/lib/data/site-settings";
 export { getPageBySlug } from "@/lib/data/pages";
+export { getHomepageContent } from "@/lib/data/homepage";
 export {
   getWeddingStories,
+  getFeaturedWeddingStories,
   getWeddingStoryBySlug,
   getCollections,
 } from "@/lib/data/stories";

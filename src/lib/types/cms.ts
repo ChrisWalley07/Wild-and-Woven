@@ -39,6 +39,11 @@ export type SiteSettings = {
   defaultSeoDescription: string | null;
   enquireIntro: string | null;
   hailoEnquireEmbedCode: string | null;
+  /**
+   * Limited weddings accepted per month (homepage availability).
+   * Seeded as 2 — user must confirm operational accuracy.
+   */
+  weddingsPerMonth: number | null;
 };
 
 export type PageSection = {
@@ -59,6 +64,8 @@ export type PageContent = {
   title: string;
   sections: PageSection[];
   heroMedia: MediaAsset | null;
+  heroVideo: MediaAsset | null;
+  heroPoster: MediaAsset | null;
   status: ContentStatus;
   publishedAt: string | null;
   seoTitle: string | null;
@@ -71,6 +78,7 @@ export type Founder = {
   role: string;
   bio: string;
   portrait: MediaAsset | null;
+  workingImage: MediaAsset | null;
   sortOrder: number;
   status: ContentStatus;
 };
@@ -99,6 +107,8 @@ export type WeddingStory = {
   cover: MediaAsset | null;
   collectionId: string | null;
   hailoEmbedCode: string | null;
+  featured: boolean;
+  featuredSortOrder: number;
   sortOrder: number;
   status: ContentStatus;
   publishedAt: string | null;

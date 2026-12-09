@@ -16,7 +16,9 @@ export async function getPageBySlug(
 
   let query = supabase
     .from("pages")
-    .select("*, hero_media:media_assets!pages_hero_media_id_fkey(*)")
+    .select(
+      "*, hero_media:media_assets!pages_hero_media_id_fkey(*), hero_video:media_assets!pages_hero_video_media_id_fkey(*), hero_poster:media_assets!pages_hero_poster_media_id_fkey(*)",
+    )
     .eq("slug", slug);
 
   const publishedOnly = statusFilter(options.preview);

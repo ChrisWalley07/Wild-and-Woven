@@ -62,7 +62,14 @@ export function mapSiteSettings(row: Record<string, unknown>): SiteSettings {
     enquireIntro: (row.enquire_intro as string | null) ?? null,
     hailoEnquireEmbedCode:
       (row.hailo_enquire_embed_code as string | null) ?? null,
+    weddingsPerMonth: mapOptionalInt(row.weddings_per_month),
   };
+}
+
+function mapOptionalInt(value: unknown): number | null {
+  if (value == null || value === "") return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
 }
 
 function emptyToNull(value: string | null | undefined): string | null {
@@ -97,6 +104,8 @@ export function mapPage(row: Record<string, unknown>): PageContent {
     title: String(row.title),
     sections: (row.sections as PageSection[]) ?? [],
     heroMedia: mapMedia(hero),
+    heroVideo: mapMedia(row.hero_video as MediaRow | null | undefined),
+    heroPoster: mapMedia(row.hero_poster as MediaRow | null | undefined),
     status: row.status as ContentStatus,
     publishedAt: (row.published_at as string | null) ?? null,
     seoTitle: (row.seo_title as string | null) ?? null,
@@ -111,6 +120,7 @@ export function mapFounder(row: Record<string, unknown>): Founder {
     role: String(row.role),
     bio: String(row.bio ?? ""),
     portrait: mapMedia(row.portrait_media as MediaRow | null | undefined),
+    workingImage: mapMedia(row.working_media as MediaRow | null | undefined),
     sortOrder: Number(row.sort_order ?? 0),
     status: row.status as ContentStatus,
   };
@@ -143,6 +153,8 @@ export function mapStory(row: Record<string, unknown>): WeddingStory {
     cover: mapMedia(row.cover_media as MediaRow | null | undefined),
     collectionId: (row.collection_id as string | null) ?? null,
     hailoEmbedCode: (row.hailo_embed_code as string | null) ?? null,
+    featured: Boolean(row.featured),
+    featuredSortOrder: Number(row.featured_sort_order ?? 0),
     sortOrder: Number(row.sort_order ?? 0),
     status: row.status as ContentStatus,
     publishedAt: (row.published_at as string | null) ?? null,

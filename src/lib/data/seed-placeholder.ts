@@ -43,10 +43,21 @@ export const PLACEHOLDER_MEDIA = {
 export const seedSiteSettings: SiteSettings = {
   brandName: "WILD & WOVEN",
   brandLine: "Two perspectives. One extraordinary story.",
-  contactEmail: "hello@example.com",
+  brandDescription:
+    "[PLACEHOLDER] Premium wedding photography and cinematography from South Africa — South African, African and international destination celebrations.",
+  contactEmail: null,
   contactPhone: null,
   instagramUrl: null,
-  basedIn: "[PLACEHOLDER] South Africa · destination worldwide",
+  basedIn: null,
+  locationLabel: "South Africa",
+  availabilityText: "[PLACEHOLDER] Available for destination weddings worldwide",
+  navigation: [
+    { href: "/work", label: "The Work" },
+    { href: "/our-story", label: "Our Story" },
+    { href: "/experience", label: "Experience" },
+    { href: "/journal", label: "Journal" },
+    { href: "/enquire", label: "Enquire", emphasize: true },
+  ],
   defaultSeoTitle: "WILD & WOVEN | Wedding Photography & Cinematography",
   defaultSeoDescription:
     "[PLACEHOLDER] Premium wedding photography and cinematography from South Africa.",

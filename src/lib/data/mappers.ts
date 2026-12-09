@@ -46,10 +46,16 @@ export function mapSiteSettings(row: Record<string, unknown>): SiteSettings {
     brandLine: String(
       row.brand_line ?? "Two perspectives. One extraordinary story.",
     ),
-    contactEmail: (row.contact_email as string | null) ?? null,
-    contactPhone: (row.contact_phone as string | null) ?? null,
-    instagramUrl: (row.instagram_url as string | null) ?? null,
-    basedIn: (row.based_in as string | null) ?? null,
+    brandDescription: (row.brand_description as string | null) ?? null,
+    contactEmail: emptyToNull(row.contact_email as string | null | undefined),
+    contactPhone: emptyToNull(row.contact_phone as string | null | undefined),
+    instagramUrl: emptyToNull(row.instagram_url as string | null | undefined),
+    basedIn: emptyToNull(row.based_in as string | null | undefined),
+    locationLabel: emptyToNull(row.location_label as string | null | undefined),
+    availabilityText: emptyToNull(
+      row.availability_text as string | null | undefined,
+    ),
+    navigation: mapNavigation(row.navigation),
     defaultSeoTitle: (row.default_seo_title as string | null) ?? null,
     defaultSeoDescription:
       (row.default_seo_description as string | null) ?? null,
@@ -57,6 +63,30 @@ export function mapSiteSettings(row: Record<string, unknown>): SiteSettings {
     hailoEnquireEmbedCode:
       (row.hailo_enquire_embed_code as string | null) ?? null,
   };
+}
+
+function emptyToNull(value: string | null | undefined): string | null {
+  if (value == null) return null;
+  const trimmed = value.trim();
+  return trimmed.length ? trimmed : null;
+}
+
+function mapNavigation(value: unknown): SiteSettings["navigation"] {
+  if (!Array.isArray(value)) return [];
+  const items: SiteSettings["navigation"] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const row = item as Record<string, unknown>;
+    const href = String(row.href ?? "").trim();
+    const label = String(row.label ?? "").trim();
+    if (!href || !label) continue;
+    items.push({
+      href,
+      label,
+      emphasize: Boolean(row.emphasize) || href === "/enquire",
+    });
+  }
+  return items;
 }
 
 export function mapPage(row: Record<string, unknown>): PageContent {

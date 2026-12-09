@@ -14,13 +14,27 @@ export type MediaAsset = {
   folder: string | null;
 };
 
+/** Primary / footer navigation item from site_settings.navigation */
+export type NavItem = {
+  href: string;
+  label: string;
+  /** Refined Enquire treatment (underline/outline), not a large button */
+  emphasize?: boolean;
+};
+
 export type SiteSettings = {
   brandName: string;
   brandLine: string;
+  /** Short footer brand description */
+  brandDescription: string | null;
   contactEmail: string | null;
   contactPhone: string | null;
   instagramUrl: string | null;
+  /** Legacy combined location line; prefer locationLabel + availabilityText */
   basedIn: string | null;
+  locationLabel: string | null;
+  availabilityText: string | null;
+  navigation: NavItem[];
   defaultSeoTitle: string | null;
   defaultSeoDescription: string | null;
   enquireIntro: string | null;

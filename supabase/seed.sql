@@ -2,20 +2,52 @@
 -- Apply after 001_cms_schema.sql. Replace via /admin once live.
 
 insert into public.site_settings (
-  id, brand_name, brand_line, contact_email, based_in,
-  default_seo_title, default_seo_description, enquire_intro
+  id,
+  brand_name,
+  brand_line,
+  brand_description,
+  contact_email,
+  contact_phone,
+  instagram_url,
+  based_in,
+  location_label,
+  availability_text,
+  default_seo_title,
+  default_seo_description,
+  enquire_intro,
+  navigation
 ) values (
   1,
   'WILD & WOVEN',
   'Two perspectives. One extraordinary story.',
-  'hello@example.com',
-  '[PLACEHOLDER] South Africa · destination worldwide',
+  '[PLACEHOLDER] Premium wedding photography and cinematography from South Africa — South African, African and international destination celebrations.',
+  null,
+  null,
+  null,
+  null,
+  'South Africa',
+  '[PLACEHOLDER] Available for destination weddings worldwide',
   'WILD & WOVEN | Wedding Photography & Cinematography',
   '[PLACEHOLDER] Premium wedding photography and cinematography from South Africa.',
-  '[PLACEHOLDER] Tell us about your day — we will reply with availability and next steps.'
+  '[PLACEHOLDER] Tell us about your day — we will reply with availability and next steps.',
+  '[
+    {"href":"/work","label":"The Work"},
+    {"href":"/our-story","label":"Our Story"},
+    {"href":"/experience","label":"Experience"},
+    {"href":"/journal","label":"Journal"},
+    {"href":"/enquire","label":"Enquire","emphasize":true}
+  ]'::jsonb
 ) on conflict (id) do update set
   brand_name = excluded.brand_name,
   brand_line = excluded.brand_line,
+  brand_description = excluded.brand_description,
+  contact_email = excluded.contact_email,
+  contact_phone = excluded.contact_phone,
+  instagram_url = excluded.instagram_url,
+  based_in = excluded.based_in,
+  location_label = excluded.location_label,
+  availability_text = excluded.availability_text,
+  navigation = excluded.navigation,
   updated_at = now();
 
 insert into public.media_assets (id, public_id, resource_type, format, width, height, alt, caption, folder)
